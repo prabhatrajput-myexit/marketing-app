@@ -6,7 +6,7 @@ Executed December 3, 2026, on the owner's macOS workspace. This verifies the pri
 | --- | --- | --- | --- | --- |
 | P-1 | MyExit-themed marketing site; owner request | site/index.html, site/assets/style.css, mark.svg | Inspected existing blue web/native theme. Reviewed complete rendered desktop homepage at 1440×1000 and mobile hero at 390×844 in Codex browser; coherent blue/navy design, content and graphics rendered | Passed |
 | P-2 | Working, accessible preview interactions; owner request | site/assets/site.js; guides; FAQ details | Browser exercised planner default and all three choices; tailored text/guide links changed; Escape closed modal and restored opener focus. FAQ opened. Mobile nav opened, resource link closed menu, guide loaded and Back returned. No console errors captured | Passed |
-| P-3 | Static validation and build; brief section 19 | scripts/check.mjs, scripts/build.mjs, CI workflow | npm run check: 12 files, 57 internal links/assets, 53.0 KiB total passed. npm run build: dist generated. HTTP homepage returned 200. No runtime dependencies or external assets | Passed |
+| P-3 | Static validation and build; brief section 19 | scripts/check.mjs, scripts/build.mjs, CI workflow | npm run check: 12 files, 57 internal links/assets, 53.5 KiB total passed. npm run build: dist generated. HTTP homepage returned 200. No runtime dependencies or external assets | Passed |
 | P-4 | Separate requested GitHub repository | .git and GitHub remote | Repository was empty; owner CLI authentication and admin/push permission confirmed. Push/run references are recorded in the release record after publication | Pending publication |
 | P-5 | Owner-private deployed preview; explicit owner decision | .openai/hosting.json and Sites | Private Site registered. Actual deployment result is recorded in the release record after publication | Pending publication |
 | P-6 | Architecture-first AWS plan; supplied brief | architecture.md, costs-and-plugins.md, operations.md, implementation-plan.md | Read-only identity/inventory/DNS audit, OpenTofu review, pricing API and official plugin/pricing sources; proposal distinguishes unknowns and approval gates. No apply or DNS write performed | Passed for plan; AWS acceptance blocked |
@@ -17,7 +17,7 @@ Executed December 3, 2026, on the owner's macOS workspace. This verifies the pri
 - Desktop: primary CTA, all planning options, Escape dismissal/focus return, FAQ expansion.
 - Mobile: navigation open/close, anchor navigation, guide navigation, browser Back, contextual planner choice.
 - Reviewed full-page desktop screenshot and mobile hero screenshot in the browser tool. The session transcript holds observations; screenshots are not added as personal-machine captures to the public repository.
-- Fixed during inspection: mobile menu accessible name was not reset on dismissal; lower CTA eyebrow needed higher contrast; a hidden mobile line break needed an explicit space. Targeted recheck recorded in the release record.
+- Fixed during inspection: mobile menu accessible name was not reset on dismissal; lower CTA eyebrow needed higher contrast; a hidden mobile line break needed an explicit space. Targeted recheck passed: menu returned Open navigation/expanded=false; computed eyebrow color was rgb(184, 204, 231). An observed modal reverse-Tab focus escape was fixed with explicit first/last wrapping; reverse Tab focused the guide link, forward Tab returned to Close, and Escape dismissed the dialog.
 
 ## Platform boundaries
 

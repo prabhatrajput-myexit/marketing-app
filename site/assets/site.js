@@ -45,6 +45,17 @@ document.querySelectorAll('[data-open="planner"]').forEach(button => {
 document.querySelectorAll('[data-select-goal]').forEach(button => button.addEventListener('click', () => selectGoal(button.dataset.selectGoal)));
 document.querySelector('.dialog-close')?.addEventListener('click', () => planner.close());
 planner?.addEventListener('close', () => { document.body.classList.remove('dialog-open'); opener?.focus(); });
+planner?.addEventListener('keydown', event => {
+  if (event.key !== 'Tab') return;
+  const controls = [...planner.querySelectorAll('button:not([disabled]), a[href]')];
+  const first = controls[0];
+  const last = controls.at(-1);
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault(); last?.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault(); first?.focus();
+  }
+});
 planner?.addEventListener('click', event => {
   const box = planner.getBoundingClientRect();
   if (event.target === planner && (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom)) planner.close();
