@@ -4,6 +4,10 @@ A MyExit-themed marketing website in its own repository, with an owner-private d
 
 **Current scope:** static HTML, CSS and JavaScript. Homepage, planning guide, three educational resource pages, FAQs, privacy notice and 404 page. No framework, tracking, data capture, database or application credentials. This is not yet a WordPress theme or production publishing system.
 
+**Live owner-private preview:** [Open MyExit](https://myexit-marketing-preview.yummy-kite-5393.chatgpt.site)
+
+[Deployment and CI evidence](docs/release.md).
+
 ## Local development
 
 Requires Node.js 22 or newer. There are no package dependencies to install.
