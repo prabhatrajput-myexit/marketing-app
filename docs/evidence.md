@@ -1,0 +1,41 @@
+# Preview verification evidence
+
+Executed December 3, 2026, on the owner's macOS workspace. This verifies the private static design preview only. The AWS platform acceptance ledger remains open in `implementation-plan.md`.
+
+| ID | Requirement / source | Implementation | Actual verification and observed result | Result |
+| --- | --- | --- | --- | --- |
+| P-1 | MyExit-themed marketing site; owner request | site/index.html, site/assets/style.css, mark.svg | Inspected existing blue web/native theme. Reviewed complete rendered desktop homepage at 1440×1000 and mobile hero at 390×844 in Codex browser; coherent blue/navy design, content and graphics rendered | Passed |
+| P-2 | Working, accessible preview interactions; owner request | site/assets/site.js; guides; FAQ details | Browser exercised planner default and all three choices; tailored text/guide links changed; Escape closed modal and restored opener focus. FAQ opened. Mobile nav opened, resource link closed menu, guide loaded and Back returned. No console errors captured | Passed |
+| P-3 | Static validation and build; brief section 19 | scripts/check.mjs, scripts/build.mjs, CI workflow | npm run check: 12 files, 57 internal links/assets, 53.0 KiB total passed. npm run build: dist generated. HTTP homepage returned 200. No runtime dependencies or external assets | Passed |
+| P-4 | Separate requested GitHub repository | .git and GitHub remote | Repository was empty; owner CLI authentication and admin/push permission confirmed. Push/run references are recorded in the release record after publication | Pending publication |
+| P-5 | Owner-private deployed preview; explicit owner decision | .openai/hosting.json and Sites | Private Site registered. Actual deployment result is recorded in the release record after publication | Pending publication |
+| P-6 | Architecture-first AWS plan; supplied brief | architecture.md, costs-and-plugins.md, operations.md, implementation-plan.md | Read-only identity/inventory/DNS audit, OpenTofu review, pricing API and official plugin/pricing sources; proposal distinguishes unknowns and approval gates. No apply or DNS write performed | Passed for plan; AWS acceptance blocked |
+
+## Browser coverage
+
+- Codex in-app browser on macOS; explicit viewport checks at 320, 390, 768 and 1440 CSS pixels reported document scrollWidth equal to viewport width. These are responsive web checks, not Android/iOS native device runs.
+- Desktop: primary CTA, all planning options, Escape dismissal/focus return, FAQ expansion.
+- Mobile: navigation open/close, anchor navigation, guide navigation, browser Back, contextual planner choice.
+- Reviewed full-page desktop screenshot and mobile hero screenshot in the browser tool. The session transcript holds observations; screenshots are not added as personal-machine captures to the public repository.
+- Fixed during inspection: mobile menu accessible name was not reset on dismissal; lower CTA eyebrow needed higher contrast; a hidden mobile line break needed an explicit space. Targeted recheck recorded in the release record.
+
+## Platform boundaries
+
+| Criterion | Web | Android native | iOS native |
+| --- | --- | --- | --- |
+| P-1 | Passed responsive layout inspection | Blocked for native-parity claim: no native marketing surface implemented or exercised | Blocked for native-parity claim: no native marketing surface implemented or exercised |
+| P-2 | Passed browser interaction checks | Blocked for native-parity claim: responsive browser is not native evidence | Blocked for native-parity claim: responsive browser is not native evidence |
+| P-3 | Passed static checks/build | Not applicable: no Android bundle/source/contract changes in this repository | Not applicable: no iOS bundle/source/contract changes in this repository |
+| P-4 | Git source publication tracked separately | Not applicable: source publication has no native runtime behavior | Not applicable: source publication has no native runtime behavior |
+| P-5 | Private web hosting publication tracked separately | Not applicable: no native binary deployment requested or performed | Not applicable: no native binary deployment requested or performed |
+| P-6 | Architecture proposal, not implementation | Not applicable: no native behavior/contract changes proposed in preview | Not applicable: no native behavior/contract changes proposed in preview |
+
+The application AGENTS.md governs the separate MyExit application checkout. Its three-platform completion gate is not claimed by this independent marketing preview. No application durable platform coverage changed, so its wiki/parity files remain untouched. The new repository carries its own durable knowledge. Full platform completion, native parity, independent review, public launch and AWS deployment are not claimed.
+
+## Additional checks and limits
+
+`pnpm test:workflow` in MyExit: **28 passed, 0 failed**. This checks the existing application ticket validator only; it does not validate the marketing UI. No application database or runtime test suite was started or reset.
+
+The new repository has no pre-existing PR/base commit. The application `pnpm check:workflow --body ... --base ... --head ...` gate cannot establish marketing acceptance against an empty unrelated repository; a separate application PR was not fabricated. Any future MyExit application change must supply that gate and all native evidence.
+
+No Lighthouse score, full WCAG audit, physical-device test, CMS export test, backup restoration, AWS security validation, production analytics, release approval enforcement or independent reviewer signoff is claimed. Static secret-pattern scanning is a useful gate, not a guarantee that all possible secrets are detectable. See the full blocked AWS acceptance ledger.
