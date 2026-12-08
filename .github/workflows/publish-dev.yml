@@ -1,0 +1,33 @@
+name: Publish WordPress to DEV
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '2-57/5 * * * *'
+permissions:
+  contents: read
+concurrency:
+  group: marketing-dev-publish
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: marketing-dev
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a
+        with:
+          role-to-assume: arn:aws:iam::881441626827:role/myexit-marketing-dev-deploy
+          aws-region: us-east-1
+          allowed-account-ids: '881441626827'
+      - name: Verify and publish the latest completed export
+        env:
+          ARTIFACT_BUCKET: myexit-marketing-dev-artifacts-881441626827
+          SITE_BUCKET: myexit-marketing-dev-site-881441626827
+          ROUTING_FUNCTION: myexit-marketing-dev-routing
+          DEV_AUTHORIZATION: ${{ secrets.DEV_AUTHORIZATION }}
+        run: python3 scripts/deploy-dev.py

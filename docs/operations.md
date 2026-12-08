@@ -1,8 +1,38 @@
 # Operations
 
-## Current preview
+## Current owner-only WordPress and DEV operations
 
-Edit the source in `site/`. Run `npm run check`, `npm run build`, and inspect changed routes/interactions in a browser. GitHub CI runs the same static checks and build. It has read-only contents permission and no AWS credentials or deployment role.
+Read [the setup record](wordpress-setup-record.md) for verified status. CMS uses `https://cms.myexit.com`; DEV uses `https://dev.myexit.com`. The production domain is outside current operations.
+
+1. Sign in through Cognito with the sole owner account and TOTP, then use the separate WordPress owner login. The initial owner group is empty until TOTP enrollment is verified. Account recovery is administrator-mediated; do not remove MFA to bypass enrollment.
+2. Edit pages, published posts, menus and the MyExit SEO description in WordPress. Saving a draft does not enqueue a release. The seed command preserves existing edited content.
+3. Choose **Publish to DEV** and refresh the screen for status. It exports a complete published-content snapshot. If content changes during export, the release fails and should be retried after edits finish.
+4. The worker checks every minute, and GitHub Actions polls approximately every five minutes. The WordPress screen shows queued, deployed, failed or superseded, plus the DEV link on success. DEV uses its own owner review credential; never reuse the CMS password.
+5. Scheduling is best effort. If a release stays queued, an administrator checks the Actions page and can run **Publish WordPress to DEV → Run workflow → main**. GitHub disables public-repository schedules after 60 days of inactivity; re-enable the workflow when needed. This limitation is unsuitable for a promised production publishing SLA. [GitHub schedule docs](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows)
+
+Only published static files enter the private artifact bucket. Drafts, database backups, owner emails and credentials never belong in public Git or GitHub artifact uploads. Server access uses `aws sso login --profile myexit-admin` and SSM, not SSH or a public database port. Instance and role names are in the setup record. The instance role can prepare requests/backups but cannot activate DEV or read application data. Actions assumes the `marketing-dev` role only for this repository's protected `main` environment.
+
+### Installation and patching
+
+- Local entry point: `bash scripts/cms.sh`; environment lives in ignored `wordpress/.env.local` and must be mode 600. The example contains placeholders only. Never run `docker compose down -v` on an existing CMS.
+- First install uses WordPress `core install --skip-email`, Simply Static Free 3.9.3, custom theme `myexit`, then `wp eval-file /opt/myexit/bootstrap.php`. Owner password/email must come from private environment, never command history or public logs. The script seeds only missing content.
+- Versions/image digests are pinned in Compose/Dockerfile. Verify WordPress/plugin checksums and export compatibility when changing them. A pinned version is not a completed vulnerability assessment.
+- Cloud bootstrap downloads a SHA-256-bound private source bundle and retrieves a SecureString environment. Source changes do not automatically roll out through EC2 user data; use a reviewed SSM update/restart and verify the source digest, permissions, health and export again. Updating the bootstrap template alone does not patch a running host.
+- EC2 source is under `/opt/myexit-marketing`; publisher state under `/var/lib/myexit-publisher`. `myexit-publisher.timer` runs each minute and `myexit-backup.timer` runs daily at 08:00 UTC. Inspect `systemctl status` and redacted `journalctl` via SSM; do not paste raw config or logs into shared docs.
+
+### Releases and recovery
+
+The request binds a release ID to a SHA-256 manifest. Actions rejects modified manifests/archives, traversal, symlinks, private hostnames, unsupported runtime files, missing metadata and broken local links. Files are uploaded under `releases/<id>/` with conditional writes. Routing changes only after complete validation/upload. Versioned asset URLs let old documents keep their matching assets during propagation. Concurrent workflow executions serialize; newer pending exports supersede older requests.
+
+Post-activation smoke failure attempts to restore the previous function. This automatic path and a manually audited rollback drill still need explicit acceptance evidence before production use. Do not delete old releases to roll back. The CloudFront function's code is intentionally ignored by OpenTofu after creation to preserve runtime release selection: **changing the auth digest in tfvars alone does not rotate live access**. An owner credential rotation must preserve the current release, update/publish the function and update the GitHub environment secret together, then prove old credentials denied and new credentials allowed.
+
+Backups contain a transactional SQL dump, uploads, config, theme and MU-plugin plus private environment. They go to the restricted versioned S3 `backups/` prefix, with 30-day retention. SQL consistency does not guarantee a perfectly synchronized media upload during backup; quiesce editing for a full recovery checkpoint. Daily scheduling is not proof of recovery: record a real isolated restore and measured RPO/RTO before marking acceptance complete. Never use the normal application database as a restore target. Cross-account/offline backup copies and notification delivery are future work.
+
+The current artifact embeds noindex robots/meta. Future production work must design public indexing before the release is tested/approved; do not silently modify bytes during exact-release promotion. No production button, role, bucket or deployment workflow exists.
+
+## Original Sites design preview
+
+Edit the source in `site/`. Run `npm run check`, `npm run build`, and inspect changed routes/interactions in a browser. GitHub CI runs static checks, build, release/router tests and PHP syntax. The separate DEV publisher uses a narrowly scoped OIDC role; CI itself has no AWS permissions.
 
 Sites uses the existing identity in `.openai/hosting.json`. Build output is `dist/`. Publish through the Sites source synchronization and saved-version deployment workflow, preserving owner-private access. Never put source credentials in files, Git, shell arguments, CI variables or documentation.
 
@@ -10,7 +40,7 @@ The current private preview is a design deliverable. `robots.txt` and meta/heade
 
 Source-controlled `_headers` declares a restrictive static policy. Verify the hosting provider applies it; a configuration file alone is not proof of response headers. AWS will require equivalent CloudFront response policies. The preview's 404 page is designed and the local server returns it with HTTP 404; verify hosted routing separately.
 
-## Proposed content-manager guide
+## Future production content-manager guide
 
 Not operational until the CMS/pipeline phases pass acceptance:
 

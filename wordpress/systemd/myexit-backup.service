@@ -1,0 +1,9 @@
+[Unit]
+Description=Consistent private WordPress database and uploads backup
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/myexit-marketing
+ExecStart=/usr/bin/python3 /opt/myexit-marketing/scripts/backup-cms.py
+UMask=0077

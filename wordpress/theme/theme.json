@@ -1,0 +1,13 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/theme.json",
+  "version": 3,
+  "settings": {
+    "layout": { "contentSize": "1240px", "wideSize": "1440px" },
+    "color": { "palette": [
+      { "slug": "myexit-blue", "name": "MyExit blue", "color": "#2563eb" },
+      { "slug": "myexit-navy", "name": "MyExit navy", "color": "#102846" },
+      { "slug": "white", "name": "White", "color": "#ffffff" }
+    ] },
+    "spacing": { "blockGap": false }
+  }
+}

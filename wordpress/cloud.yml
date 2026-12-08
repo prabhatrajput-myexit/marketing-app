@@ -1,0 +1,48 @@
+services:
+  auth:
+    image: quay.io/oauth2-proxy/oauth2-proxy:v7.15.6@sha256:c3415e8660af553f5e18f5d90db050614c02493c0ac6260ac59442f6d9b12048
+    restart: unless-stopped
+    environment:
+      OAUTH2_PROXY_PROVIDER: oidc
+      OAUTH2_PROXY_OIDC_ISSUER_URL: ${OAUTH_ISSUER:?Set issuer}
+      OAUTH2_PROXY_CLIENT_ID: ${OAUTH_CLIENT_ID:?Set client}
+      OAUTH2_PROXY_CLIENT_SECRET: ${OAUTH_CLIENT_SECRET:?Set secret}
+      OAUTH2_PROXY_COOKIE_SECRET: ${OAUTH_COOKIE_SECRET:?Set cookie secret}
+      OAUTH2_PROXY_AUTHENTICATED_EMAILS_FILE: /etc/oauth2-proxy/owner-email
+      OAUTH2_PROXY_OIDC_GROUPS_CLAIM: cognito:groups
+      OAUTH2_PROXY_ALLOWED_GROUPS: marketing-owner
+      OAUTH2_PROXY_REDIRECT_URL: https://cms.myexit.com/oauth2/callback
+      OAUTH2_PROXY_UPSTREAMS: http://wordpress:8087/
+      OAUTH2_PROXY_HTTP_ADDRESS: 0.0.0.0:4180
+      OAUTH2_PROXY_REVERSE_PROXY: 'true'
+      OAUTH2_PROXY_CODE_CHALLENGE_METHOD: S256
+      OAUTH2_PROXY_COOKIE_SECURE: 'true'
+      OAUTH2_PROXY_COOKIE_HTTPONLY: 'true'
+      OAUTH2_PROXY_COOKIE_SAMESITE: lax
+      OAUTH2_PROXY_COOKIE_NAME: __Host-myexit-cms
+      OAUTH2_PROXY_COOKIE_EXPIRE: 15m
+      OAUTH2_PROXY_COOKIE_REFRESH: 0
+      OAUTH2_PROXY_SKIP_PROVIDER_BUTTON: 'true'
+      OAUTH2_PROXY_PASS_ACCESS_TOKEN: 'false'
+      OAUTH2_PROXY_PASS_AUTHORIZATION_HEADER: 'false'
+      OAUTH2_PROXY_SET_AUTHORIZATION_HEADER: 'false'
+      OAUTH2_PROXY_REQUEST_LOGGING: 'false'
+    volumes:
+      - ./data/owner-email:/etc/oauth2-proxy/owner-email:ro
+    networks: [cms]
+    logging:
+      options: { max-size: 10m, max-file: '2' }
+  gateway:
+    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    restart: unless-stopped
+    ports: ['80:80', '443:443']
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks: [cms]
+    logging:
+      options: { max-size: 10m, max-file: '2' }
+volumes:
+  caddy-data:
+  caddy-config:

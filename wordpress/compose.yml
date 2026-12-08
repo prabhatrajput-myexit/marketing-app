@@ -1,0 +1,62 @@
+name: myexit-marketing-cms
+services:
+  db:
+    image: mariadb:11.4@sha256:221c31c85c2243416cd7067326bc803694243bcf1d1edd3e655bee3e3124a476
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: wordpress
+      MARIADB_USER: wordpress
+      MARIADB_PASSWORD: ${CMS_DB_PASSWORD:?Set CMS_DB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${CMS_DB_ROOT_PASSWORD:?Set CMS_DB_ROOT_PASSWORD}
+    volumes:
+      - db:/var/lib/mysql
+    healthcheck:
+      test: [CMD, healthcheck.sh, --connect, --innodb_initialized]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [cms]
+  wordpress:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports: ["127.0.0.1:8087:8087"]
+    environment: &wp-environment
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_NAME: wordpress
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_PASSWORD: ${CMS_DB_PASSWORD:?Set CMS_DB_PASSWORD}
+      CMS_URL: ${CMS_URL:-http://localhost:8087}
+      MYEXIT_RELEASE_ROOT: /var/lib/myexit/releases
+      WORDPRESS_CONFIG_EXTRA: |
+        define('WP_HOME', getenv('CMS_URL'));
+        define('WP_SITEURL', getenv('CMS_URL'));
+        define('DISALLOW_FILE_EDIT', true);
+        define('WP_ENVIRONMENT_TYPE', 'development');
+        define('WP_POST_REVISIONS', 20);
+        if (isset($$_SERVER['HTTP_X_FORWARDED_PROTO']) && $$_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https') { $$_SERVER['HTTPS'] = 'on'; }
+    volumes: &wp-volumes
+      - wp:/var/www/html
+      - ./theme:/var/www/html/wp-content/themes/myexit:ro
+      - ./mu-plugins:/var/www/html/wp-content/mu-plugins:ro
+      - ./seed:/opt/myexit/seed:ro
+      - ./bootstrap.php:/opt/myexit/bootstrap.php:ro
+      - ./data/releases:/var/lib/myexit/releases
+    networks: [cms]
+  cli:
+    image: wordpress:cli-php8.3@sha256:a952446de3c7cd9401d75a89c4e73f7123f500d9a3a981a9b72a936b8c390737
+    user: "33:33"
+    profiles: [tools]
+    environment:
+      <<: *wp-environment
+      CMS_OWNER_EMAIL: ${CMS_OWNER_EMAIL:-owner@example.invalid}
+      CMS_OWNER_PASSWORD: ${CMS_OWNER_PASSWORD:?Set CMS_OWNER_PASSWORD}
+    volumes: *wp-volumes
+    network_mode: service:wordpress
+networks:
+  cms:
+volumes:
+  db:
+  wp:

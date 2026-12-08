@@ -1,6 +1,12 @@
 # Initial marketing preview readiness
 
+**Current implementation:** the later owner-only, low-cost CMS/DEV authorization and its readiness/evidence are recorded in [wordpress-setup-record.md](wordpress-setup-record.md). The table below is preserved historical preview readiness.
+
 Decision date: December 3, 2026. This record covers the separate marketing repository and private preview, not completion of the AWS publishing platform.
+
+**December 7 revision:** the owner requests a status audit and plan for WordPress + Simply Static → S3/CloudFront. The later DEV-only instruction authorizes the destination; it does not remove WordPress from the requested stack. [Current readiness, verified inventory, open decisions and acceptance IDs](wordpress-simply-static-plan.md) supersede the static-only DEV assumption. Preserve this original preview record as history.
+
+**December 7 cost/automation follow-up:** use Simply Static Free for local export and GitHub Actions for validation/deployment. The paid exporter proposal is superseded. The current plan adds AUD-4 and SSDEV-11, keeps integration feasibility explicitly unverified until the local proof, and separates $0 exporter licensing from AWS hosting charges.
 
 | Field | Record | Source |
 | --- | --- | --- |

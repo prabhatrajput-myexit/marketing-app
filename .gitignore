@@ -7,3 +7,15 @@ dist/
 .env.*
 !.env.example
 .openai/source*.json
+dist-aws/
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.auto.tfvars.json
+.private/
+wordpress/.env.local
+wordpress/data/
+wordpress/backups/
+__pycache__/
+*.pyc

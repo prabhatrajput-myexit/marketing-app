@@ -1,8 +1,34 @@
 # Cost model and plugin evaluation
 
-Verified rate sources: December 3, 2026. USD, US East (N. Virginia), 730 hours/month; US CDN traffic. This is a costed core proposal, **not a complete approved quote**: the CMS/DEV identity-access service remains unselected. No paid resources or licenses have been provisioned or purchased.
+Verified rate sources: December 3, 2026. USD, US East (N. Virginia), 730 hours/month; US CDN traffic. This is a costed core proposal, **not a complete approved quote**: the CMS/DEV identity-access service remains unselected. That initial proposal did not provision resources. The later owner-authorized CMS/DEV resources below are now chargeable; no paid software license was purchased.
 
-## Fixed/core assumptions
+December 7 follow-up decision: **Simply Static Free + our own GitHub Actions deployment is selected**, with $0 exporter licensing. Pro and Staatic remain comparison history only. The [current DEV plan](wordpress-simply-static-plan.md) led to the refreshed one-CMS/one-DEV allowance below. The model below includes two distributions. The old static-only DEV estimate omits CMS and cannot represent this stack. Simply Static capabilities and CLI requirements were rechecked December 7; AWS rates below retain their December 3 verification date.
+
+## Current owner-only CMS + DEV allowance — December 7
+
+The owner authorized the lowest practical self-hosted CMS/DEV setup. Applied: one t4g.small at $0.0168/hour (AWS Price List API checked December 7), 20 GB gp3, one IPv4, private S3 artifacts/backups, one CloudFront distribution, Cognito Lite and standard public-repository Actions runners. No RDS, ALB, NAT gateway, WAF, paid theme, Pro exporter or production distribution.
+
+| Component | Low-traffic planning basis | Monthly USD |
+| --- | --- | ---: |
+| EC2 | $0.0168 × 730 hours; standard CPU credits, no surplus-credit mode | 12.26 |
+| gp3 | 20 GB × $0.08 | 1.60 |
+| IPv4 | One attached address, $0.005 × 730 hours | 3.65 |
+| Core subtotal | Before variable storage/traffic and tax | 17.51 |
+| Modest backups, requests and traffic allowance | Usage dependent; not a hard cap | about 2.50–7.50 |
+| **Planning total** | **Sole owner, light DEV use** | **about 20–25** |
+| WordPress, MariaDB, Simply Static Free, custom theme | No purchased software license | 0 |
+| Cognito Lite | One direct user, within current organization-wide free allowance | 0 assumed |
+| GitHub standard Actions runners | Public repository; private exports stay in S3 | 0 |
+
+[EC2 rates](https://aws.amazon.com/ec2/pricing/on-demand/), [Cognito pricing](https://aws.amazon.com/cognito/pricing/), [GitHub billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions). Disk/IPv4 rates retain the December 3 API verification below. Actual billing has not yet accumulated; this is an estimate, not an invoice or cap. No email/SNS notification subscription was created. Daily backup/30-day retention is configured; restore and monitoring evidence is tracked separately.
+
+Stopping EC2 saves compute while stopped but EBS, the retained IPv4, S3 and any CDN usage still cost money. Root EBS is intentionally retained on termination; cleanup requires an explicit retention decision. Never destroy the volume to reduce cost without a verified restorable backup.
+
+## Historical full-platform model (not the deployed DEV bill)
+
+The following December 3 model includes a larger x86 host, two distributions and WAF. It is preserved for future production comparison and must not be added to the current DEV estimate.
+
+### Fixed/core assumptions
 
 | Component | Basis | Monthly USD |
 | --- | --- | ---: |
@@ -38,7 +64,7 @@ CloudFront US pay-as-you-go: $0.085/GB and $0.01/10,000 HTTPS requests. WAF base
 | S3 GET requests | $0.02 | $0.20 | $2.00 |
 | Monitoring allowance | $2.00 | $5.00 | $15.00 |
 | **Costed core total** | **$42.34** | **$56.77** | **$181.07** |
-| Optional Simply Static Pro, amortized | +$8.25 | +$8.25 | +$8.25 |
+| Selected Simply Static Free license | $0.00 | $0.00 | $0.00 |
 | CMS/DEV access service | Quote pending | Quote pending | Quote pending |
 
 Source: [CloudFront pay-as-you-go](https://aws.amazon.com/cloudfront/pricing/pay-as-you-go/). CloudFront also advertises flat-rate plans, including Free and $15/month Pro per distribution, with bundled services. Compare eligibility, request/transfer allowances and required access/edge features before choosing; do not add standalone WAF costs again if included. [CloudFront plans](https://aws.amazon.com/cloudfront/pricing/).
@@ -55,15 +81,17 @@ Lightsail's published 2 GB/60 GB Linux plan is $12/month and snapshot storage is
 
 | Candidate | Verified capability / recurring license | Decision |
 | --- | --- | --- |
-| Simply Static Free | ZIP/local-directory export; free. WordPress directory showed 3.9.2, recently updated; WP-CLI/advanced deployment is described as Pro | Viable for manual export or a narrowly reviewed adapter; prove automation instead of assuming it |
-| Simply Static Pro | $99/year for one WordPress site; annual renewal covers updates/support; S3/GitHub deployment, automation/WP-CLI | Optional after proof that the free path fails requirements; no purchase made |
-| Staatic Community | Directory showed 1.15.2; free core lists local/S3/GitHub/ZIP deployment, publication UI and WP-CLI | First proof-of-concept candidate for a free automated exporter |
+| Simply Static Free | ZIP/local-directory export; free. WordPress directory showed 3.9.2 in the initial audit; WP-CLI/advanced deployment is described as Pro | Selected: 3.9.3 installed; free export verified. End-to-end Actions evidence is tracked in the setup record |
+| Simply Static Pro | $99/year for one WordPress site; annual renewal covers updates/support; S3/GitHub deployment, automation/WP-CLI | Historical comparison only; not selected or purchased |
+| Staatic Community | Directory showed 1.15.2; free core lists local/S3/GitHub/ZIP deployment, publication UI and WP-CLI | Historical alternative; superseded by owner's December 7 Simply Static selection |
 | Staatic Premium | Adds forms/search/scheduling/change-based publication; a current self-hosted price was not verified | Not selected; no price or license suitability assumed |
 
 Sources: [Simply Static directory](https://wordpress.org/plugins/simply-static/), [Simply Static pricing](https://simplystatic.com/pricing/), [Staatic directory](https://wordpress.org/plugins/staatic/), [Staatic pricing](https://staatic.com/pricing/). Directory version/maintenance metadata is an observation, not a security clearance. Published websites remain static if an exporter subscription lapses, but update/support/renewal and continued installed-feature behavior must be checked in the actual license before buying.
 
-Choose only one exporter. Use relative exported asset paths and a local authenticated crawl; prove private-origin compatibility, deletes, redirects, sitemap, navigation and unsupported dynamic behavior using the selected WordPress/theme versions. Keep the release approval system independent of exporter credentials.
+Use Simply Static Free as the single exporter. The vendor's [WP-CLI documentation](https://docs.simplystatic.com/article/51-working-with-wp-cli) requires Pro; our plan does not use that interface. Export to a dedicated local staging directory, then use our own completion adapter, private artifact handoff and GitHub Actions validation/deployment. Prove completion/failure handling against the pinned free plugin version. Use relative exported asset paths and a local authenticated crawl; prove private-origin compatibility, deletes, redirects, sitemap, navigation and unsupported dynamic behavior using the selected WordPress/theme versions. Keep the release approval system independent of exporter credentials.
+
+GitHub documents standard hosted runner execution in public repositories as free; larger runners and storage follow separate billing rules. Use a standard Linux runner and private S3 release storage. This removes the Pro license expense, not AWS infrastructure costs or the maintenance work for our integration. [GitHub Actions billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions)
 
 Gutenberg/core themes can supply the initial editing surface without buying a builder. For SEO, evaluate **one** of Yoast or Rank Math; free editions are candidates, not yet approved/installed. Prefer an AWS-role-based backup job to adding overlapping backup plugins. Evaluate a maintained MFA integration; avoid installing Wordfence and other overlapping security stacks without a defined requirement. UpdraftPlus is an alternative, not an automatic dependency. Exact versions, licenses, advisories, renewal terms and compatibility for these secondary candidates remain a pre-installation gate.
 
-One-time paid-theme licenses: $0 selected; price/license unknown until a theme is chosen. Recurring paid-plugin licenses: $0 committed; $99/year optional exporter. Purchased themes, external access subscriptions, and any additional plugins require explicit owner approval. Do not present this preliminary comparison as a completed vulnerability audit.
+One-time paid-theme licenses: $0 selected; use our own Gutenberg theme/patterns. Recurring exporter license: $0 with Simply Static Free. Other plugin choices must retain the free-first requirement and prove compatibility. Purchased themes, external access subscriptions, and any additional paid plugins require explicit owner approval. Do not present this preliminary comparison as a completed vulnerability audit.

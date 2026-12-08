@@ -1,0 +1,52 @@
+<?php
+defined('ABSPATH') || exit;
+add_action('after_setup_theme', function () {
+    add_theme_support('title-tag');
+    add_theme_support('post-thumbnails');
+    add_theme_support('editor-styles');
+    add_theme_support('responsive-embeds');
+    add_editor_style('assets/style.css');
+    register_nav_menus(['primary' => 'Main navigation']);
+});
+add_action('wp_enqueue_scripts', function () {
+    wp_enqueue_style('myexit', get_template_directory_uri() . '/assets/style.css', [], '0.1.0');
+    wp_enqueue_script('myexit', get_template_directory_uri() . '/assets/site.js', [], '0.1.0', ['strategy' => 'defer']);
+});
+add_action('init', function () {
+    register_post_meta('page', '_myexit_description', ['type'=>'string', 'single'=>true, 'show_in_rest'=>true, 'sanitize_callback'=>'sanitize_text_field', 'auth_callback'=>function(){return current_user_can('edit_pages');}]);
+    register_post_meta('post', '_myexit_description', ['type'=>'string', 'single'=>true, 'show_in_rest'=>true, 'sanitize_callback'=>'sanitize_text_field', 'auth_callback'=>function(){return current_user_can('edit_posts');}]);
+});
+add_action('add_meta_boxes', function () {
+    foreach (['page', 'post'] as $type) {
+        add_meta_box('myexit-seo', 'Search description', function ($post) {
+            wp_nonce_field('myexit_seo', 'myexit_seo_nonce');
+            echo '<label for="myexit-description">Describe this page for search previews.</label><textarea id="myexit-description" name="myexit_description" rows="3" style="width:100%">' . esc_textarea(get_post_meta($post->ID, '_myexit_description', true)) . '</textarea>';
+        }, $type);
+    }
+});
+add_action('save_post', function ($id) {
+    if (!isset($_POST['myexit_seo_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['myexit_seo_nonce'])), 'myexit_seo') || !current_user_can('edit_post', $id) || wp_is_post_revision($id)) return;
+    if (isset($_POST['myexit_description'])) update_post_meta($id, '_myexit_description', sanitize_text_field(wp_unslash($_POST['myexit_description'])));
+});
+remove_action('wp_head', 'rel_canonical');
+add_action('wp_head', function () {
+    $description = get_post_meta(get_queried_object_id(), '_myexit_description', true) ?: 'Understand your business and plan your next chapter with MyExit.';
+    $path = is_front_page() ? '/' : wp_parse_url(get_permalink(), PHP_URL_PATH);
+    $canonical = 'https://myexit.com' . ($path ?: '/');
+    echo '<meta name="description" content="' . esc_attr($description) . '">';
+    echo '<link rel="canonical" href="' . esc_url($canonical) . '">';
+    echo '<meta property="og:title" content="' . esc_attr(wp_get_document_title()) . '">';
+    echo '<meta property="og:description" content="' . esc_attr($description) . '">';
+    echo '<meta property="og:type" content="website"><meta property="og:url" content="' . esc_url($canonical) . '">';
+    echo '<link rel="icon" type="image/svg+xml" href="' . esc_url(get_template_directory_uri() . '/assets/mark.svg') . '">';
+});
+// Keep exports free of WordPress runtime endpoints, admin toolbar and emoji calls.
+add_filter('show_admin_bar', '__return_false');
+remove_action('wp_head', 'rsd_link');
+remove_action('wp_head', 'wp_generator');
+remove_action('wp_head', 'rest_output_link_wp_head');
+remove_action('wp_head', 'wp_oembed_add_discovery_links');
+remove_action('wp_head', 'wp_oembed_add_host_js');
+remove_action('wp_head', 'print_emoji_detection_script', 7);
+remove_action('wp_print_styles', 'print_emoji_styles');
+add_filter('wp_speculation_rules_configuration', '__return_null');

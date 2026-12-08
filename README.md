@@ -2,11 +2,11 @@
 
 A MyExit-themed marketing website in its own repository, with an owner-private design preview and a documented path to the requested AWS/WordPress platform.
 
-**Current scope:** static HTML, CSS and JavaScript. Homepage, planning guide, three educational resource pages, FAQs, privacy notice and 404 page. No framework, tracking, data capture, database or application credentials. This is not yet a WordPress theme or production publishing system.
+**Current scope:** WordPress + Simply Static Free → private S3 release queue → GitHub Actions/OIDC → owner-restricted DEV S3/CloudFront. The custom Gutenberg theme preserves the approved MyExit design. No paid plugin, analytics, contact capture or production deployment is enabled.
 
-**Live owner-private preview:** [Open MyExit](https://myexit-marketing-preview.yummy-kite-5393.chatgpt.site)
+**DEV:** [dev.myexit.com](https://dev.myexit.com/) requires the owner's separate review credentials. **CMS:** `cms.myexit.com` is being connected to the new private WordPress host; DNS and the owner's Cognito/TOTP enrollment remain handoff gates. Provisioned infrastructure is not proof of completed owner login.
 
-[Deployment and CI evidence](docs/release.md).
+The [implementation record](docs/wordpress-setup-record.md) is the current source of truth for resources, acceptance evidence, remaining work and future production scope. The [original audit/plan](docs/wordpress-simply-static-plan.md) preserves the starting point. The original [private Sites design preview](https://myexit-marketing-preview.yummy-kite-5393.chatgpt.site) remains available independently.
 
 ## Local development
 
@@ -26,20 +26,28 @@ Edit `site/` and reload the browser. `dist/` is generated and ignored by Git. Th
 | --- | --- | --- |
 | `myexit.com` | Public production marketing | Not deployed by this project |
 | `www.myexit.com` | Redirect to production marketing | Not configured |
-| `dev.myexit.com` | Restricted marketing verification | Planned; preserve the existing DEV DNS zone |
-| `cms.myexit.com` | Private WordPress authoring | Not provisioned |
+| `dev.myexit.com` | Restricted marketing verification | CloudFront/private S3 provisioned; owner gate |
+| `cms.myexit.com` | Private WordPress authoring | Host provisioned; DNS and owner MFA handoff pending |
 | `app.dev.myexit.com` | Existing development application | Separate project, unchanged |
 | `app.myexit.com` | Production application | Separate project, unchanged |
 
 The owner confirmed this split on December 3, 2026. Marketing can use the DEV zone apex while the application uses its `app` record. No delegation replacement is required.
 
+## WordPress development
+
+Use Docker and a private `wordpress/.env.local` based on `.env.example`; never commit real credentials. `bash scripts/cms.sh up -d --build db wordpress` runs the isolated CMS on `http://localhost:8087`. The local database is separate from the MyExit application. Read [operations](docs/operations.md) before installation, export, backup or infrastructure changes.
+
+`site/` is the original visual reference. Live content belongs in WordPress. The idempotent bootstrap seeds missing pages and preserves existing edits; it does not continuously synchronize the visual reference over CMS content.
+
 ## Project knowledge
 
+- [Current CMS/DEV implementation and future work](docs/wordpress-setup-record.md)
 - [Readiness and decisions](docs/readiness.md)
+- [Current WordPress + Simply Static status and DEV plan](docs/wordpress-simply-static-plan.md)
 - [Architecture, inventory and security](docs/architecture.md)
 - [Costs and plugin comparison](docs/costs-and-plugins.md)
 - [Implementation phases and full brief acceptance](docs/implementation-plan.md)
 - [Preview operations and future publishing workflow](docs/operations.md)
 - [Verification evidence](docs/evidence.md)
 
-The AWS architecture is a proposal awaiting approval. The brief's full acceptance criteria remain open. No AWS workload, production DNS record, paid plugin, or marketing API was created as part of this preview.
+The owner authorized DEV-only delivery and selected WordPress + Simply Static. CMS access, detailed architecture and expanded costs still need resolution before dependent implementation. The brief's full acceptance criteria remain open. No AWS workload, production DNS record, paid plugin, or marketing API was created as part of this preview or the December 7 audit.

@@ -1,0 +1,270 @@
+{
+  "resource": {
+    "aws_s3_bucket": {
+      "site": {
+        "bucket": "myexit-marketing-dev-site-881441626827"
+      }
+    },
+    "aws_s3_bucket_public_access_block": {
+      "site": {
+        "bucket": "${aws_s3_bucket.site.id}",
+        "block_public_acls": true,
+        "block_public_policy": true,
+        "ignore_public_acls": true,
+        "restrict_public_buckets": true
+      }
+    },
+    "aws_s3_bucket_versioning": {
+      "site": {
+        "bucket": "${aws_s3_bucket.site.id}",
+        "versioning_configuration": {
+          "status": "Enabled"
+        }
+      }
+    },
+    "aws_s3_bucket_server_side_encryption_configuration": {
+      "site": {
+        "bucket": "${aws_s3_bucket.site.id}",
+        "rule": {
+          "apply_server_side_encryption_by_default": {
+            "sse_algorithm": "AES256"
+          }
+        }
+      }
+    },
+    "aws_cloudfront_origin_access_control": {
+      "site": {
+        "name": "myexit-marketing-dev",
+        "description": "Private marketing DEV S3 origin",
+        "origin_access_control_origin_type": "s3",
+        "signing_behavior": "always",
+        "signing_protocol": "sigv4"
+      }
+    },
+    "aws_acm_certificate": {
+      "site": {
+        "domain_name": "dev.myexit.com",
+        "validation_method": "DNS",
+        "lifecycle": {
+          "create_before_destroy": true
+        }
+      }
+    },
+    "aws_route53_record": {
+      "validation": {
+        "provider": "aws.dns",
+        "zone_id": "Z1044036J7EALOSTX6JC",
+        "name": "${tolist(aws_acm_certificate.site.domain_validation_options)[0].resource_record_name}",
+        "type": "${tolist(aws_acm_certificate.site.domain_validation_options)[0].resource_record_type}",
+        "records": [
+          "${tolist(aws_acm_certificate.site.domain_validation_options)[0].resource_record_value}"
+        ],
+        "ttl": 300
+      },
+      "ipv4": {
+        "provider": "aws.dns",
+        "count": "${var.publish_dns ? 1 : 0}",
+        "zone_id": "Z1044036J7EALOSTX6JC",
+        "name": "dev.myexit.com",
+        "type": "A",
+        "alias": {
+          "name": "${aws_cloudfront_distribution.site.domain_name}",
+          "zone_id": "${aws_cloudfront_distribution.site.hosted_zone_id}",
+          "evaluate_target_health": false
+        }
+      },
+      "ipv6": {
+        "provider": "aws.dns",
+        "count": "${var.publish_dns ? 1 : 0}",
+        "zone_id": "Z1044036J7EALOSTX6JC",
+        "name": "dev.myexit.com",
+        "type": "AAAA",
+        "alias": {
+          "name": "${aws_cloudfront_distribution.site.domain_name}",
+          "zone_id": "${aws_cloudfront_distribution.site.hosted_zone_id}",
+          "evaluate_target_health": false
+        }
+      }
+    },
+    "aws_acm_certificate_validation": {
+      "site": {
+        "certificate_arn": "${aws_acm_certificate.site.arn}",
+        "validation_record_fqdns": [
+          "${aws_route53_record.validation.fqdn}"
+        ]
+      }
+    },
+    "aws_cloudfront_function": {
+      "router": {
+        "name": "myexit-marketing-dev-routing",
+        "runtime": "cloudfront-js-2.0",
+        "comment": "Owner-authenticated immutable DEV routing",
+        "publish": true,
+        "code": "${templatefile(\"${path.module}/viewer-request.js.tftpl\", {auth_digest=var.reviewer_auth_sha256,release_id=var.active_release})}",
+        "lifecycle": {
+          "ignore_changes": [
+            "code"
+          ]
+        }
+      }
+    },
+    "aws_cloudfront_response_headers_policy": {
+      "site": {
+        "name": "myexit-marketing-dev-security",
+        "security_headers_config": {
+          "content_type_options": {
+            "override": true
+          },
+          "frame_options": {
+            "frame_option": "DENY",
+            "override": true
+          },
+          "referrer_policy": {
+            "referrer_policy": "no-referrer",
+            "override": true
+          },
+          "strict_transport_security": {
+            "access_control_max_age_sec": 31536000,
+            "override": true
+          },
+          "content_security_policy": {
+            "content_security_policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'",
+            "override": true
+          }
+        },
+        "custom_headers_config": {
+          "items": [
+            {
+              "header": "X-Robots-Tag",
+              "value": "noindex, nofollow, noarchive",
+              "override": true
+            }
+          ]
+        }
+      }
+    },
+    "aws_cloudfront_distribution": {
+      "site": {
+        "enabled": true,
+        "is_ipv6_enabled": true,
+        "comment": "Private MyExit marketing DEV only",
+        "aliases": [
+          "dev.myexit.com"
+        ],
+        "price_class": "PriceClass_100",
+        "origin": [
+          {
+            "origin_id": "marketing-dev-s3",
+            "domain_name": "${aws_s3_bucket.site.bucket_regional_domain_name}",
+            "origin_access_control_id": "${aws_cloudfront_origin_access_control.site.id}"
+          }
+        ],
+        "default_cache_behavior": {
+          "target_origin_id": "marketing-dev-s3",
+          "viewer_protocol_policy": "https-only",
+          "allowed_methods": [
+            "GET",
+            "HEAD"
+          ],
+          "cached_methods": [
+            "GET",
+            "HEAD"
+          ],
+          "compress": true,
+          "cache_policy_id": "${data.aws_cloudfront_cache_policy.optimized.id}",
+          "response_headers_policy_id": "${aws_cloudfront_response_headers_policy.site.id}",
+          "function_association": [
+            {
+              "event_type": "viewer-request",
+              "function_arn": "${aws_cloudfront_function.router.arn}"
+            }
+          ]
+        },
+        "restrictions": {
+          "geo_restriction": {
+            "restriction_type": "none"
+          }
+        },
+        "viewer_certificate": {
+          "acm_certificate_arn": "${aws_acm_certificate_validation.site.certificate_arn}",
+          "ssl_support_method": "sni-only",
+          "minimum_protocol_version": "TLSv1.2_2021"
+        },
+        "custom_error_response": [
+          {
+            "error_code": 403,
+            "response_code": 404,
+            "response_page_path": "/errors/404.html",
+            "error_caching_min_ttl": 0
+          },
+          {
+            "error_code": 404,
+            "response_code": 404,
+            "response_page_path": "/errors/404.html",
+            "error_caching_min_ttl": 0
+          }
+        ],
+        "depends_on": [
+          "aws_s3_bucket_public_access_block.site"
+        ]
+      }
+    },
+    "aws_s3_bucket_policy": {
+      "site": {
+        "bucket": "${aws_s3_bucket.site.id}",
+        "policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Sid\":\"CloudFrontOnly\",\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"cloudfront.amazonaws.com\"},\"Action\":\"s3:GetObject\",\"Resource\":[\"${aws_s3_bucket.site.arn}/releases/*\",\"${aws_s3_bucket.site.arn}/errors/*\"],\"Condition\":{\"StringEquals\":{\"AWS:SourceArn\":\"${aws_cloudfront_distribution.site.arn}\"}}},{\"Sid\":\"TLSOnly\",\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"${aws_s3_bucket.site.arn}\",\"${aws_s3_bucket.site.arn}/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}},{\"Sid\":\"ImmutableRelease\",\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:PutObject\",\"Resource\":\"${aws_s3_bucket.site.arn}/releases/*\",\"Condition\":{\"Null\":{\"s3:if-none-match\":\"true\"}}}]}"
+      }
+    },
+    "aws_s3_object": {
+      "not_found": {
+        "bucket": "${aws_s3_bucket.site.id}",
+        "key": "errors/404.html",
+        "content": "<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><meta name=\"robots\" content=\"noindex\"><title>Page not found — MyExit</title><h1>Page not found</h1><p><a href=\"/\">Return to MyExit</a></p></html>",
+        "content_type": "text/html; charset=utf-8",
+        "cache_control": "no-cache"
+      }
+    },
+    "aws_iam_openid_connect_provider": {
+      "github": {
+        "url": "https://token.actions.githubusercontent.com",
+        "client_id_list": [
+          "sts.amazonaws.com"
+        ]
+      }
+    },
+    "aws_iam_role": {
+      "deploy": {
+        "name": "myexit-marketing-dev-deploy",
+        "assume_role_policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"Federated\":\"${aws_iam_openid_connect_provider.github.arn}\"},\"Action\":\"sts:AssumeRoleWithWebIdentity\",\"Condition\":{\"StringEquals\":{\"token.actions.githubusercontent.com:aud\":\"sts.amazonaws.com\",\"token.actions.githubusercontent.com:sub\":\"repo:prabhatrajput-myexit@364553436/marketing-app@1482676602:environment:marketing-dev\"}}}]}"
+      }
+    },
+    "aws_iam_role_policy": {
+      "deploy": {
+        "role": "${aws_iam_role.deploy.name}",
+        "policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":[\"s3:ListBucket\"],\"Resource\":\"arn:aws:s3:::myexit-marketing-dev-artifacts-881441626827\",\"Condition\":{\"StringLike\":{\"s3:prefix\":[\"incoming/*\",\"requests/*\",\"status/*\"]}}},{\"Effect\":\"Allow\",\"Action\":[\"s3:GetObject\"],\"Resource\":[\"arn:aws:s3:::myexit-marketing-dev-artifacts-881441626827/incoming/*\",\"arn:aws:s3:::myexit-marketing-dev-artifacts-881441626827/requests/*\",\"arn:aws:s3:::myexit-marketing-dev-artifacts-881441626827/status/*\",\"${aws_s3_bucket.site.arn}/releases/*\"]},{\"Effect\":\"Allow\",\"Action\":[\"s3:PutObject\"],\"Resource\":[\"${aws_s3_bucket.site.arn}/releases/*\",\"arn:aws:s3:::myexit-marketing-dev-artifacts-881441626827/status/*\"]},{\"Effect\":\"Allow\",\"Action\":[\"cloudfront:GetFunction\",\"cloudfront:DescribeFunction\",\"cloudfront:UpdateFunction\",\"cloudfront:PublishFunction\"],\"Resource\":\"${aws_cloudfront_function.router.arn}\"}]}"
+      }
+    }
+  },
+  "data": {
+    "aws_cloudfront_cache_policy": {
+      "optimized": {
+        "name": "Managed-CachingOptimized"
+      }
+    }
+  },
+  "output": {
+    "bucket": {
+      "value": "${aws_s3_bucket.site.id}"
+    },
+    "distribution_id": {
+      "value": "${aws_cloudfront_distribution.site.id}"
+    },
+    "distribution_domain": {
+      "value": "${aws_cloudfront_distribution.site.domain_name}"
+    },
+    "deploy_role_arn": {
+      "value": "${aws_iam_role.deploy.arn}"
+    }
+  }
+}
+

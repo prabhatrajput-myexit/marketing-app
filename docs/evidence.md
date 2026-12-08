@@ -1,5 +1,7 @@
 # Preview verification evidence
 
+**Current CMS/DEV implementation evidence is in [wordpress-setup-record.md](wordpress-setup-record.md).** The December 3 preview and December 7 read-only audit below are preserved historical records; their “not deployed” statements describe those earlier stages.
+
 Executed December 3, 2026, on the owner's macOS workspace. This verifies the private static design preview only. The AWS platform acceptance ledger remains open in `implementation-plan.md`.
 
 | ID | Requirement / source | Implementation | Actual verification and observed result | Result |
@@ -39,3 +41,9 @@ The application AGENTS.md governs the separate MyExit application checkout. Its 
 The new repository has no pre-existing PR/base commit. The application `pnpm check:workflow --body ... --base ... --head ...` gate cannot establish marketing acceptance against an empty unrelated repository; a separate application PR was not fabricated. Any future MyExit application change must supply that gate and all native evidence.
 
 No Lighthouse score, full WCAG audit, physical-device test, CMS export test, backup restoration, AWS security validation, production analytics, release approval enforcement or independent reviewer signoff is claimed. Static secret-pattern scanning is a useful gate, not a guarantee that all possible secrets are detectable. See the full blocked AWS acceptance ledger.
+
+## December 7 status audit
+
+The later free-software/Actions follow-ups changed the plan to Simply Static Free + a custom completion adapter + GitHub Actions/OIDC. Vendor free-export documentation and official GitHub billing/OIDC guidance were checked. AUD-4 records the plan verification; SSDEV-11 remains blocked until implemented and tested. No plugin, workflow or cloud resource was installed by this documentation revision.
+
+The [WordPress + Simply Static status and DEV plan](wordpress-simply-static-plan.md) records the current read-only audit, refreshed AWS inventory, acceptance criteria and access limits. Local `npm run check` and `npm run build` passed; remote main remains `251497076dc7f8eed2a24e2352d8c026c24ec94c` with successful CI. Sites publication remains active and owner-private. Marketing AWS has only its bootstrap state bucket/lock in the inspected scope; no CMS, distribution, certificate or DEV apex A/AAAA record was found. WordPress/export/publishing/recovery criteria remain blocked. This documentation update did not deploy infrastructure or rerun browser/native flows. Earlier browser evidence above retains its original scope/date.

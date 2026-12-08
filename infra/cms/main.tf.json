@@ -1,0 +1,361 @@
+{
+  "variable": {
+    "create_host": {
+      "type": "bool",
+      "default": false
+    },
+    "source_sha256": {
+      "type": "string"
+    },
+    "owner_email": {
+      "type": "string",
+      "sensitive": true
+    },
+    "database_password": {
+      "type": "string",
+      "sensitive": true
+    },
+    "database_root_password": {
+      "type": "string",
+      "sensitive": true
+    },
+    "owner_password": {
+      "type": "string",
+      "sensitive": true
+    },
+    "cookie_secret": {
+      "type": "string",
+      "sensitive": true
+    }
+  },
+  "resource": {
+    "aws_s3_bucket": {
+      "artifacts": {
+        "bucket": "myexit-marketing-dev-artifacts-881441626827"
+      }
+    },
+    "aws_s3_bucket_public_access_block": {
+      "artifacts": {
+        "bucket": "${aws_s3_bucket.artifacts.id}",
+        "block_public_acls": true,
+        "block_public_policy": true,
+        "ignore_public_acls": true,
+        "restrict_public_buckets": true
+      }
+    },
+    "aws_s3_bucket_versioning": {
+      "artifacts": {
+        "bucket": "${aws_s3_bucket.artifacts.id}",
+        "versioning_configuration": {
+          "status": "Enabled"
+        }
+      }
+    },
+    "aws_s3_bucket_server_side_encryption_configuration": {
+      "artifacts": {
+        "bucket": "${aws_s3_bucket.artifacts.id}",
+        "rule": {
+          "apply_server_side_encryption_by_default": {
+            "sse_algorithm": "AES256"
+          }
+        }
+      }
+    },
+    "aws_s3_bucket_lifecycle_configuration": {
+      "artifacts": {
+        "bucket": "${aws_s3_bucket.artifacts.id}",
+        "rule": [
+          {
+            "id": "backup-retention",
+            "status": "Enabled",
+            "filter": {
+              "prefix": "backups/"
+            },
+            "expiration": {
+              "days": 30
+            },
+            "noncurrent_version_expiration": {
+              "noncurrent_days": 30
+            }
+          },
+          {
+            "id": "abandoned-multipart",
+            "status": "Enabled",
+            "filter": {
+              "prefix": ""
+            },
+            "abort_incomplete_multipart_upload": {
+              "days_after_initiation": 1
+            }
+          }
+        ]
+      }
+    },
+    "aws_s3_bucket_policy": {
+      "artifacts": {
+        "bucket": "${aws_s3_bucket.artifacts.id}",
+        "policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Sid\":\"TLSOnly\",\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"${aws_s3_bucket.artifacts.arn}\",\"${aws_s3_bucket.artifacts.arn}/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}},{\"Sid\":\"ImmutableIncoming\",\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:PutObject\",\"Resource\":\"${aws_s3_bucket.artifacts.arn}/incoming/*\",\"Condition\":{\"Null\":{\"s3:if-none-match\":\"true\"}}}]}"
+      }
+    },
+    "aws_cognito_user_pool": {
+      "owner": {
+        "name": "myexit-marketing-dev-owner",
+        "mfa_configuration": "ON",
+        "user_pool_tier": "LITE",
+        "deletion_protection": "ACTIVE",
+        "admin_create_user_config": {
+          "allow_admin_create_user_only": true
+        },
+        "software_token_mfa_configuration": {
+          "enabled": true
+        },
+        "password_policy": {
+          "minimum_length": 16,
+          "require_lowercase": true,
+          "require_uppercase": true,
+          "require_numbers": true,
+          "require_symbols": true,
+          "temporary_password_validity_days": 7
+        },
+        "account_recovery_setting": {
+          "recovery_mechanism": {
+            "name": "admin_only",
+            "priority": 1
+          }
+        },
+        "schema": [
+          {
+            "name": "email",
+            "attribute_data_type": "String",
+            "required": true,
+            "mutable": true,
+            "string_attribute_constraints": {
+              "min_length": 1,
+              "max_length": 2048
+            }
+          }
+        ]
+      }
+    },
+    "aws_cognito_user_pool_domain": {
+      "owner": {
+        "domain": "myexit-marketing-dev-881441626827",
+        "user_pool_id": "${aws_cognito_user_pool.owner.id}"
+      }
+    },
+    "aws_cognito_user_group": {
+      "owner": {
+        "name": "marketing-owner",
+        "user_pool_id": "${aws_cognito_user_pool.owner.id}",
+        "description": "Owner only; membership added after TOTP enrollment is verified."
+      }
+    },
+    "aws_cognito_user_pool_client": {
+      "cms": {
+        "name": "private-wordpress",
+        "user_pool_id": "${aws_cognito_user_pool.owner.id}",
+        "generate_secret": true,
+        "allowed_oauth_flows_user_pool_client": true,
+        "allowed_oauth_flows": [
+          "code"
+        ],
+        "allowed_oauth_scopes": [
+          "openid",
+          "email",
+          "profile"
+        ],
+        "supported_identity_providers": [
+          "COGNITO"
+        ],
+        "callback_urls": [
+          "https://cms.myexit.com/oauth2/callback"
+        ],
+        "logout_urls": [
+          "https://cms.myexit.com/"
+        ],
+        "prevent_user_existence_errors": "ENABLED",
+        "enable_token_revocation": true,
+        "access_token_validity": 15,
+        "id_token_validity": 15,
+        "refresh_token_validity": 1,
+        "token_validity_units": {
+          "access_token": "minutes",
+          "id_token": "minutes",
+          "refresh_token": "days"
+        }
+      }
+    },
+    "aws_ssm_parameter": {
+      "environment": {
+        "name": "/myexit/marketing/dev/cms-environment",
+        "type": "SecureString",
+        "value": "${templatefile(\"${path.module}/cms.env.tftpl\", {owner_email=var.owner_email,database_password=var.database_password,database_root_password=var.database_root_password,owner_password=var.owner_password,cookie_secret=var.cookie_secret,client_id=aws_cognito_user_pool_client.cms.id,client_secret=aws_cognito_user_pool_client.cms.client_secret,pool_id=aws_cognito_user_pool.owner.id,bucket=aws_s3_bucket.artifacts.id})}"
+      }
+    },
+    "aws_iam_role": {
+      "cms": {
+        "name": "myexit-marketing-dev-cms",
+        "assume_role_policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"ec2.amazonaws.com\"},\"Action\":\"sts:AssumeRole\"}]}"
+      }
+    },
+    "aws_iam_role_policy_attachment": {
+      "ssm": {
+        "role": "${aws_iam_role.cms.name}",
+        "policy_arn": "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
+      }
+    },
+    "aws_iam_role_policy": {
+      "cms": {
+        "role": "${aws_iam_role.cms.name}",
+        "policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": [\"s3:GetObject\"], \"Resource\": [\"${aws_s3_bucket.artifacts.arn}/bootstrap/*\", \"${aws_s3_bucket.artifacts.arn}/status/*\", \"${aws_s3_bucket.artifacts.arn}/incoming/*\"]}, {\"Effect\": \"Allow\", \"Action\": [\"s3:PutObject\"], \"Resource\": [\"${aws_s3_bucket.artifacts.arn}/incoming/*\", \"${aws_s3_bucket.artifacts.arn}/backups/*\", \"${aws_s3_bucket.artifacts.arn}/requests/*\"]}, {\"Effect\": \"Allow\", \"Action\": [\"ssm:GetParameter\"], \"Resource\": \"${aws_ssm_parameter.environment.arn}\"}]}"
+      }
+    },
+    "aws_iam_instance_profile": {
+      "cms": {
+        "name": "myexit-marketing-dev",
+        "role": "${aws_iam_role.cms.name}"
+      }
+    },
+    "aws_vpc": {
+      "cms": {
+        "cidr_block": "10.80.0.0/24",
+        "enable_dns_support": true,
+        "enable_dns_hostnames": true
+      }
+    },
+    "aws_internet_gateway": {
+      "cms": {
+        "vpc_id": "${aws_vpc.cms.id}"
+      }
+    },
+    "aws_subnet": {
+      "cms": {
+        "vpc_id": "${aws_vpc.cms.id}",
+        "cidr_block": "10.80.0.0/27",
+        "availability_zone": "us-east-1a"
+      }
+    },
+    "aws_route_table": {
+      "cms": {
+        "vpc_id": "${aws_vpc.cms.id}"
+      }
+    },
+    "aws_route_table_association": {
+      "cms": {
+        "subnet_id": "${aws_subnet.cms.id}",
+        "route_table_id": "${aws_route_table.cms.id}"
+      }
+    },
+    "aws_security_group": {
+      "cms": {
+        "name": "myexit-marketing-dev",
+        "description": "Identity gateway only; no SSH, WordPress or database ingress",
+        "vpc_id": "${aws_vpc.cms.id}"
+      }
+    },
+    "aws_instance": {
+      "cms": {
+        "count": "${var.create_host ? 1 : 0}",
+        "ami": "${data.aws_ssm_parameter.ami.value}",
+        "instance_type": "t4g.small",
+        "subnet_id": "${aws_subnet.cms.id}",
+        "vpc_security_group_ids": [
+          "${aws_security_group.cms.id}"
+        ],
+        "iam_instance_profile": "${aws_iam_instance_profile.cms.name}",
+        "associate_public_ip_address": true,
+        "metadata_options": {
+          "http_tokens": "required",
+          "http_put_response_hop_limit": 2
+        },
+        "credit_specification": {
+          "cpu_credits": "standard"
+        },
+        "root_block_device": {
+          "volume_size": 20,
+          "volume_type": "gp3",
+          "encrypted": true,
+          "delete_on_termination": false
+        },
+        "user_data": "${templatefile(\"${path.module}/bootstrap.sh.tftpl\", {bucket=aws_s3_bucket.artifacts.id,sha=var.source_sha256,param=aws_ssm_parameter.environment.name})}",
+        "user_data_replace_on_change": false,
+        "tags": {
+          "Name": "myexit-marketing-dev-wordpress"
+        },
+        "depends_on": [
+          "aws_iam_role_policy.cms",
+          "aws_iam_role_policy_attachment.ssm",
+          "aws_route_table_association.cms",
+          "aws_route.internet"
+        ]
+      }
+    },
+    "aws_eip": {
+      "cms": {
+        "count": "${var.create_host ? 1 : 0}",
+        "domain": "vpc",
+        "instance": "${aws_instance.cms[0].id}"
+      }
+    },
+    "aws_route": {
+      "internet": {
+        "route_table_id": "${aws_route_table.cms.id}",
+        "destination_cidr_block": "0.0.0.0/0",
+        "gateway_id": "${aws_internet_gateway.cms.id}"
+      }
+    },
+    "aws_vpc_security_group_ingress_rule": {
+      "port_80": {
+        "security_group_id": "${aws_security_group.cms.id}",
+        "ip_protocol": "tcp",
+        "from_port": 80,
+        "to_port": 80,
+        "cidr_ipv4": "0.0.0.0/0"
+      },
+      "port_443": {
+        "security_group_id": "${aws_security_group.cms.id}",
+        "ip_protocol": "tcp",
+        "from_port": 443,
+        "to_port": 443,
+        "cidr_ipv4": "0.0.0.0/0"
+      }
+    },
+    "aws_vpc_security_group_egress_rule": {
+      "port_80": {
+        "security_group_id": "${aws_security_group.cms.id}",
+        "ip_protocol": "tcp",
+        "from_port": 80,
+        "to_port": 80,
+        "cidr_ipv4": "0.0.0.0/0"
+      },
+      "port_443": {
+        "security_group_id": "${aws_security_group.cms.id}",
+        "ip_protocol": "tcp",
+        "from_port": 443,
+        "to_port": 443,
+        "cidr_ipv4": "0.0.0.0/0"
+      }
+    }
+  },
+  "data": {
+    "aws_ssm_parameter": {
+      "ami": {
+        "name": "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-arm64"
+      }
+    }
+  },
+  "output": {
+    "artifact_bucket": {
+      "value": "${aws_s3_bucket.artifacts.id}"
+    },
+    "cognito_pool_id": {
+      "value": "${aws_cognito_user_pool.owner.id}"
+    },
+    "cms_instance_id": {
+      "value": "${var.create_host ? aws_instance.cms[0].id : null}"
+    },
+    "cms_ipv4": {
+      "value": "${var.create_host ? aws_eip.cms[0].public_ip : null}"
+    }
+  }
+}

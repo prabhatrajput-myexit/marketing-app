@@ -1,0 +1,50 @@
+import importlib.util,json,tarfile,tempfile,unittest,hashlib,io
+from pathlib import Path
+
+spec=importlib.util.spec_from_file_location('release',Path(__file__).resolve().parents[1]/'scripts/release.py');release=importlib.util.module_from_spec(spec);spec.loader.exec_module(release)
+RID='20261207000000-0123456789abcdef'
+HTML='<!doctype html><html><head><title>MyExit</title><meta name="description" content="Preview"><link href="/assets/style.css" rel="stylesheet"></head><body><main id="main"><a href="/#main">Home</a></main></body></html>'
+
+class ReleaseBoundaryTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp=tempfile.TemporaryDirectory();self.root=Path(self.tmp.name);self.export=self.root/'export';site=self.export/'site';(site/'assets').mkdir(parents=True)
+        (site/'index.html').write_text(HTML);(site/'404.html').write_text(HTML);(site/'assets/style.css').write_text('body{color:blue}')
+        (self.export/'ready.json').write_text(json.dumps({'id':RID,'status':'exported','source_revision':'content-1','completed_at':'2026-12-07T00:00:00Z'}))
+    def tearDown(self):self.tmp.cleanup()
+    def prepare(self):return release.prepare(self.export,self.root/'ready')
+    def test_roundtrip_pins_assets_and_checks_manifest(self):
+        out=self.prepare();self.assertIn('/releases/'+RID+'/assets/style.css',(out/'site/index.html').read_text());manifest=out/'manifest.json'
+        actual=release.unpack(out/'site.tar.gz',manifest,hashlib.sha256(manifest.read_bytes()).hexdigest(),self.root/'unpacked');self.assertEqual(actual['id'],RID)
+    def test_existing_release_is_never_overwritten(self):
+        self.prepare()
+        with self.assertRaisesRegex(ValueError,'never overwritten'):self.prepare()
+    def test_partial_export_has_no_release(self):
+        p=self.export/'ready.json';v=json.loads(p.read_text());v['status']='exporting';p.write_text(json.dumps(v))
+        with self.assertRaisesRegex(ValueError,'successful'):self.prepare()
+    def test_private_origin_is_rejected(self):
+        (self.export/'site/index.html').write_text(HTML.replace('Preview','https://cms.myexit.com/'))
+        with self.assertRaisesRegex(ValueError,'Private address'):self.prepare()
+    def test_broken_asset_is_rejected(self):
+        (self.export/'site/assets/style.css').unlink()
+        with self.assertRaisesRegex(ValueError,'Broken local link'):self.prepare()
+    def test_symlinks_are_rejected(self):
+        (self.export/'site/leak.txt').symlink_to('/etc/hosts')
+        with self.assertRaisesRegex(ValueError,'Symlinks'):self.prepare()
+    def test_wrong_manifest_digest_is_rejected(self):
+        out=self.prepare()
+        with self.assertRaisesRegex(ValueError,'Manifest checksum'):release.unpack(out/'site.tar.gz',out/'manifest.json','0'*64,self.root/'unpacked')
+    def test_modified_archive_file_is_rejected(self):
+        out=self.prepare();archive=out/'site.tar.gz'
+        with tarfile.open(archive,'w:gz') as tar:
+            for p in sorted((out/'site').rglob('*')):
+                if p.is_file():
+                    content=b'tampered' if p.name=='style.css' else p.read_bytes();info=tarfile.TarInfo(p.relative_to(out/'site').as_posix());info.size=len(content);tar.addfile(info,io.BytesIO(content))
+        manifest=out/'manifest.json'
+        with self.assertRaisesRegex(ValueError,'File checksum'):release.unpack(archive,manifest,hashlib.sha256(manifest.read_bytes()).hexdigest(),self.root/'unpacked')
+    def test_traversal_archive_is_rejected(self):
+        data=b'no';manifest={'id':RID,'files':{'../escape.txt':{'sha256':hashlib.sha256(data).hexdigest(),'bytes':2}}};p=self.root/'manifest.json';p.write_text(json.dumps(manifest));archive=self.root/'bad.tar.gz'
+        with tarfile.open(archive,'w:gz') as tar:info=tarfile.TarInfo('../escape.txt');info.size=2;tar.addfile(info,io.BytesIO(data))
+        with self.assertRaisesRegex(ValueError,'Unsafe archive'):release.unpack(archive,p,hashlib.sha256(p.read_bytes()).hexdigest(),self.root/'unpacked')
+        self.assertFalse((self.root/'escape.txt').exists())
+
+if __name__=='__main__':unittest.main()

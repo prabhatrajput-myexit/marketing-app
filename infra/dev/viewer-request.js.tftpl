@@ -1,0 +1,46 @@
+var crypto = require('crypto');
+var expectedDigest = '${auth_digest}';
+var activeRelease = '${release_id}';
+
+function response(code, description, body, challenge) {
+  var headers = {
+    'cache-control': { value: 'no-store' },
+    'content-type': { value: 'text/plain; charset=utf-8' },
+    'x-robots-tag': { value: 'noindex, nofollow, noarchive' },
+    'x-content-type-options': { value: 'nosniff' },
+    'referrer-policy': { value: 'no-referrer' },
+    'strict-transport-security': { value: 'max-age=31536000' }
+  };
+  if (challenge) headers['www-authenticate'] = { value: 'Basic realm="MyExit DEV", charset="UTF-8"' };
+  return { statusCode: code, statusDescription: description, headers: headers, body: body };
+}
+
+function handler(event) {
+  var request = event.request;
+  var auth = request.headers.authorization;
+  if (!auth || auth.multiValue || auth.value.length > 512 ||
+      crypto.createHash('sha256').update(auth.value).digest('hex') !== expectedDigest) {
+    return response(401, 'Unauthorized', 'MyExit DEV requires the owner review credentials.', true);
+  }
+  delete request.headers.authorization;
+  if (!request.headers.host || request.headers.host.value !== 'dev.myexit.com') {
+    return response(403, 'Forbidden', 'Use the approved DEV hostname.', false);
+  }
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    return response(405, 'Method Not Allowed', 'This preview is read-only.', false);
+  }
+  var uri = request.uri;
+  if (!/^\/[a-zA-Z0-9_./-]*$/.test(uri) || /(^|\/)\.{1,2}(\/|$)/.test(uri) || uri.indexOf('//') !== -1) {
+    return response(400, 'Bad Request', 'Invalid path.', false);
+  }
+  if (uri.indexOf('/releases/') === 0) {
+    if (!/^\/releases\/[0-9]{14}-[a-f0-9]{16}\/(?:wp-content|wp-includes|assets)\/[a-zA-Z0-9_./-]+\.(?:css|js|svg|png|jpg|jpeg|gif|webp|avif|ico|woff|woff2|ttf)$/.test(uri)) {
+      return response(404, 'Not Found', 'Page not found.', false);
+    }
+    return request;
+  }
+  if (uri.charAt(uri.length - 1) === '/') uri += 'index.html';
+  else if (uri.split('/').pop().indexOf('.') === -1) uri += '/index.html';
+  request.uri = '/releases/' + activeRelease + uri;
+  return request;
+}

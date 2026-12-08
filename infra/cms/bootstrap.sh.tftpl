@@ -1,0 +1,40 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+dnf install -y docker python3
+systemctl enable --now docker
+install -d -m 755 /usr/local/lib/docker/cli-plugins /opt/myexit-marketing
+cd /tmp
+curl --fail --location --silent --show-error https://github.com/docker/compose/releases/download/v5.8.1/docker-compose-linux-aarch64 -o docker-compose-linux-aarch64
+curl --fail --location --silent --show-error https://github.com/docker/compose/releases/download/v5.8.1/docker-compose-linux-aarch64.sha256 -o compose.sha256
+sha256sum --check compose.sha256
+install -m 755 docker-compose-linux-aarch64 /usr/local/lib/docker/cli-plugins/docker-compose
+curl --fail --location --silent --show-error https://github.com/docker/buildx/releases/download/v0.39.1/buildx-v0.39.1.linux-arm64 -o docker-buildx
+echo '05c88e0f9152825e609a1cdb391faf14d5f94d23d071eaecb87bae69d98da8b8  docker-buildx' | sha256sum --check
+install -m 755 docker-buildx /usr/local/lib/docker/cli-plugins/docker-buildx
+aws s3 cp 's3://${bucket}/bootstrap/${sha}.tar.gz' /tmp/marketing-source.tar.gz --region us-east-1 --only-show-errors
+echo '${sha}  /tmp/marketing-source.tar.gz' | sha256sum --check
+tar -xzf /tmp/marketing-source.tar.gz -C /opt/myexit-marketing
+find /opt/myexit-marketing -type d -exec chmod 755 {} +
+cd /opt/myexit-marketing
+aws ssm get-parameter --name '${param}' --with-decryption --region us-east-1 --query Parameter.Value --output text > wordpress/.env.local
+chmod 600 wordpress/.env.local
+mkdir -p wordpress/data/releases
+chown 33:33 wordpress/data/releases
+chmod 750 wordpress/data/releases
+sed -n 's/^CMS_OWNER_EMAIL=//p' wordpress/.env.local > wordpress/data/owner-email
+chmod 644 wordpress/data/owner-email
+bash scripts/cms.sh -f wordpress/cloud.yml up -d --build db wordpress auth gateway
+for attempt in $(seq 1 30); do
+  if bash scripts/cms.sh run --rm cli core is-installed >/dev/null 2>&1; then break; fi
+  if bash scripts/cms.sh run --rm cli sh -c 'wp core install --url="$CMS_URL" --title="MyExit" --admin_user=prabhat --admin_password="$CMS_OWNER_PASSWORD" --admin_email="$CMS_OWNER_EMAIL" --skip-email'; then break; fi
+  sleep 5
+done
+bash scripts/cms.sh run --rm cli plugin install simply-static --version=3.9.3 --activate
+bash scripts/cms.sh run --rm cli theme activate myexit
+bash scripts/cms.sh run --rm cli eval-file /opt/myexit/bootstrap.php
+install -d -m 700 /var/lib/myexit-publisher
+install -m 644 wordpress/systemd/*.service wordpress/systemd/*.timer /etc/systemd/system/
+systemctl daemon-reload
+systemctl enable --now myexit-publisher.timer myexit-backup.timer
+touch /opt/myexit-marketing/wordpress/data/setup-complete

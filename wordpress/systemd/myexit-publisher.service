@@ -1,0 +1,13 @@
+[Unit]
+Description=Validate completed WordPress exports and queue private DEV releases
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/myexit-marketing
+ExecStart=/usr/bin/python3 /opt/myexit-marketing/scripts/cms-worker.py
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/opt/myexit-marketing/wordpress/data /var/lib/myexit-publisher
