@@ -123,3 +123,31 @@ Remaining owner handoff: enroll TOTP through Cognito. Verify CONFIRMED status an
 - Existing-instance user data is now ignored after creation to avoid unnecessary stop/start on source-bundle changes; existing host source updates use verified SSM rollout. New/replacement instances still receive the configured bundle. This does not suppress changes to IAM, network, disk or instance size.
 
 - Final host source bundle `334a9e9e3b5fdf191562fae0a4d345148f5cb147937afb5667079f193b06e6c6` verified and extracted without restarting services. Final CMS OpenTofu plan returned **no changes**. Host disk uses 4.1 GB of 20 GB; both timers remain active. Final release status is deployed. Owner MFA enrollment remains the only access handoff blocker, with broader acceptance gaps listed above.
+
+
+## December 8 owner sign-in investigation
+
+Readiness revision: owner supplied screenshots of OAuth callback HTTP 500 and HTTP 403 at approximately 18:03 America/New_York. Inspected clean marketing HEAD `c1a0df205d838af84c51930c0605418e7dfc796c`. This continues the authorized sole-owner CMS setup; no production, application or additional-user scope. Callback authorization codes/state and owner details are excluded from shared evidence.
+
+| Field | Scope/evidence |
+| --- | --- |
+| Who / why | Sole owner must finish MFA and reach WordPress through the identity gateway |
+| What | Investigate both callback errors; verify enrolled TOTP before activating only the existing marketing-owner membership; retain authentication controls |
+| When / where | December 8, 2026; marketing account/Cognito/CMS only |
+| How | Inspect live identity/group state and redacted gateway errors; apply the smallest supported fix; read back membership and verify normal owner sign-in. Remove membership to roll back an incorrect grant |
+
+Verified: unauthenticated `https://cms.myexit.com/wp-admin/` returns HTTP 302 to the intended Cognito service over valid TLS, with noindex. Source requires both the configured owner email and `marketing-owner` group. Official pinned OAuth2 Proxy callback code distinguishes authorization rejection (403) from token-exchange/session-enrichment errors (usually 500); screenshots alone do not establish the server-side cause. [Pinned callback implementation](https://github.com/oauth2-proxy/oauth2-proxy/blob/v7.15.6/oauthproxy.go)
+
+Unknown pending AWS access: actual MFA enrollment, current group membership and the server-side error details. The administrator SSO session expired; owner refresh requested. No access control has been relaxed or owner membership granted during this initial check. SSDEV-01 remains open until actual evidence is available.
+
+### Findings after SSO renewal
+
+- AWS readback: owner status CONFIRMED, no UserMFASettingList/preferred MFA, no group membership. Pool configuration still requires MFA and enables software tokens. The password-change step completed; authenticator enrollment did not.
+- Redacted gateway diagnostics matched the screenshots: repeated unauthorized callbacks (403), a token exchange rejected with `invalid_grant` (500), and an invalid-length OAuth state. These are authentication/callback errors, not evidence that WordPress crashed. The exact invalid-grant cause (expired, consumed or otherwise invalid code) is not inferred from that message alone.
+- The private initial access file contained a direct Cognito login shortcut without gateway-generated state/PKCE. Removed that shortcut and replaced the used temporary-password line with permanent-password guidance. Owner WordPress/DEV credentials remain private and unchanged. All browser sign-ins must start at the CMS entry point.
+- AWS documents the administrator-created-user first-login/TOTP edge case and the MFA_SETUP API recovery path. Added `scripts/enroll-owner.py` for the sole owner to enroll locally without sharing their password/key/code with the agent. Six isolated tests cover wrong-account refusal, preservation of existing MFA, cleanup after password/code failures, verified-session completion without granting a group, and request/error confidentiality. Read-only live preflight correctly reported enrollment required.
+- First owner-run helper attempt returned NotAuthorizedException before MFA setup. The temporary client was removed; readback showed only the original private-wordpress client. No MFA or group change occurred. Enhanced the helper to report a fixed safe reason for password rejection, secret-hash errors or throttling; requested one retry with the permanent Cognito password. Full enrollment and normal sign-in are not yet claimed.
+
+References: [AWS TOTP setup](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-settings-mfa-totp.html), [AdminInitiateAuth](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_AdminInitiateAuth.html), [VerifySoftwareToken](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_VerifySoftwareToken.html). This adds SSDEV-01a (safe owner enrollment/retry/temporary-client cleanup), subordinate to SSDEV-01; the parent stays open pending actual owner MFA and hosted login.
+
+- Second owner-run attempt passed password authentication but the initial helper refused an unhandled response rather than granting access. Added the documented access-token enrollment path alongside MFA_SETUP: verify the token subject with Cognito GetUser, associate/verify TOTP for that same owner, enable preferred TOTP, then read back MFA. It never uses a first-login token to bypass the CMS group gate. Expanded enrollment tests to eight, including another-subject rejection and no token disclosure/group grant. Requested owner retry; successful enrollment remains to be verified.

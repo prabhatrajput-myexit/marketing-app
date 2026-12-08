@@ -12,6 +12,16 @@ Read [the setup record](wordpress-setup-record.md) for verified status. CMS uses
 
 Only published static files enter the private artifact bucket. Drafts, database backups, owner emails and credentials never belong in public Git or GitHub artifact uploads. Server access uses `aws sso login --profile myexit-admin` and SSM, not SSH or a public database port. Instance and role names are in the setup record. The instance role can prepare requests/backups but cannot activate DEV or read application data. Actions assumes the `marketing-dev` role only for this repository's protected `main` environment.
 
+### One-time owner authenticator enrollment
+
+An administrator-created Cognito user can finish its first password change and receive a login token before TOTP registration. OAuth2 Proxy does not supply Cognito's TOTP setup UI. Keep the owner group empty until MFA is verified. See [AWS TOTP onboarding limitations](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-settings-mfa-totp.html).
+
+For the sole owner, run `python3 scripts/enroll-owner.py` directly in the owner's local Terminal after AWS SSO login. It verifies the marketing account and required-TOTP policy, requests the owner's permanent Cognito password through hidden input, creates an API-only temporary app client, handles either an MFA_SETUP challenge or a first-login access token (checking that token belongs to the expected owner), displays an authenticator setup key locally, verifies a six-digit code, and removes the temporary client. It never changes the password, creates another user, grants the owner group or modifies the normal CMS client. It preserves already-enrolled MFA. Private mode-600 request files inside mode-700 temporary directories are removed after each CLI call; passwords/codes never appear in process arguments or shared logs. Do not run the interactive command through an agent tool or copy its key into chat. `--check` is read-only and safe for an agent.
+
+After the owner completes enrollment, verify `admin-get-user` returns CONFIRMED and SOFTWARE_TOKEN_MFA, compare the account to the configured owner, then grant only `marketing-owner` and read back membership. Start a fresh browser sign-in through the CMS entry point; clear the Cognito session with its allowed logout redirect if an earlier session remains. Never reuse an `/oauth2/callback` URL or link directly to Cognito `/login` without the gateway-generated state/PKCE exchange.
+
+On ordinary errors or Ctrl-C, the helper deletes its temporary client. If the process is forcibly killed or cleanup fails, an administrator should inspect only clients named `myexit-owner-enrollment-*` in the marketing pool and delete the identified abandoned enrollment client; preserve `private-wordpress`. A rejected password does not grant access. The helper reports safe error categories without dumping Cognito responses. This administrator-assisted initial setup is not the future multi-editor self-service onboarding flow.
+
 ### Installation and patching
 
 - Local entry point: `bash scripts/cms.sh`; environment lives in ignored `wordpress/.env.local` and must be mode 600. The example contains placeholders only. Never run `docker compose down -v` on an existing CMS.
