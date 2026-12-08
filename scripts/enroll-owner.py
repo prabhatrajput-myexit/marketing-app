@@ -83,6 +83,16 @@ def secret_hash(secret, client_id):
     return base64.b64encode(hmac.new(secret.encode(), (USERNAME + client_id).encode(), hashlib.sha256).digest()).decode()
 
 
+def confirm_preference(aws, show):
+    aws('admin-set-user-mfa-preference', {
+        'UserPoolId': POOL, 'Username': USERNAME,
+        'SoftwareTokenMfaSettings': {'Enabled': True, 'PreferredMfa': True},
+    })
+    if not preflight(aws):
+        raise EnrollmentError('Enrollment could not be confirmed in Cognito.')
+    show('\nMFA enrollment verified. Reply "MFA done" in Codex to activate the owner group.')
+
+
 def enroll(aws, ask=getpass.getpass, show=print):
     if preflight(aws):
         show('Your authenticator is already enrolled. No identity settings changed.')
@@ -109,6 +119,27 @@ def enroll(aws, ask=getpass.getpass, show=print):
             'AuthParameters': {'USERNAME': USERNAME, 'PASSWORD': password, 'SECRET_HASH': auth_hash},
         })
         password = None
+        if response.get('ChallengeName') == 'SOFTWARE_TOKEN_MFA' and response.get('Session'):
+            show('Cognito recognizes an existing authenticator. Use its current MyExit CMS code.')
+            for attempt in range(3):
+                code = ask('Existing authenticator 6-digit code (hidden): ').strip()
+                if not re.fullmatch('[0-9]{6}', code):
+                    show('Enter exactly six digits.'); continue
+                try:
+                    signed_in = aws('admin-respond-to-auth-challenge', {
+                        'UserPoolId': POOL, 'ClientId': client_id,
+                        'ChallengeName': 'SOFTWARE_TOKEN_MFA', 'Session': response['Session'],
+                        'ChallengeResponses': {'USERNAME': USERNAME, 'SECRET_HASH': auth_hash, 'SOFTWARE_TOKEN_MFA_CODE': code},
+                    })
+                except EnrollmentError as error:
+                    if 'CodeMismatchException' not in str(error): raise
+                    show('Code did not match. Use a fresh code from the existing authenticator.'); continue
+                token = signed_in.get('AuthenticationResult', {}).get('AccessToken')
+                if not token or aws('get-user', {'AccessToken': token}).get('Username') != USERNAME:
+                    raise EnrollmentError('MFA sign-in did not verify the expected owner.')
+                confirm_preference(aws, show)
+                return
+            raise EnrollmentError('Existing authenticator was not verified; no MFA preference changed.')
         access_token = response.get('AuthenticationResult', {}).get('AccessToken')
         challenge_setup = response.get('ChallengeName') == 'MFA_SETUP' and bool(response.get('Session'))
         if challenge_setup:
@@ -160,13 +191,7 @@ def enroll(aws, ask=getpass.getpass, show=print):
                 'Session': verified['Session'],
                 'ChallengeResponses': {'USERNAME': USERNAME, 'SECRET_HASH': auth_hash},
             })
-        aws('admin-set-user-mfa-preference', {
-            'UserPoolId': POOL, 'Username': USERNAME,
-            'SoftwareTokenMfaSettings': {'Enabled': True, 'PreferredMfa': True},
-        })
-        if not preflight(aws):
-            raise EnrollmentError('Enrollment could not be confirmed in Cognito.')
-        show('\nMFA enrollment verified. Reply "MFA done" in Codex to activate the owner group.')
+        confirm_preference(aws, show)
     finally:
         password = None
         if client:

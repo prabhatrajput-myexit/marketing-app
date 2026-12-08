@@ -4,7 +4,7 @@ Updated December 7, 2026. The owner authorized the low-cost sole-owner CMS and D
 
 ## Implemented CMS/DEV topology
 
-One ARM `t4g.small` host runs WordPress 7.1.5, MariaDB 11.4, Simply Static Free 3.9.3, Caddy and OAuth2 Proxy. Only the HTTPS identity gateway is reachable publicly; WordPress binds to loopback and the database has no host port. Cognito Lite requires TOTP and administrator-created users. The sole owner's group membership is withheld until enrollment is verified. Administration uses SSM, with no inbound SSH.
+One ARM `t4g.small` host runs WordPress 7.1.5, MariaDB 11.4, Simply Static Free 3.9.3, Caddy and OAuth2 Proxy. Only the HTTPS identity gateway is reachable publicly; WordPress binds to loopback and the database has no host port. Cognito Lite requires TOTP and administrator-created users. Owner-group membership is granted only after MFA is verified; the sole owner was activated December 8. Administration uses SSM, with no inbound SSH.
 
 WordPress's Publish to DEV action starts the free local export. A terminal-success marker and unchanged content revision allow the root-owned worker to validate and upload a checksum manifest/archive to private S3. GitHub Actions polls the queue and uses a repository/environment-bound OIDC role to validate again, upload immutable release paths, activate CloudFront routing and smoke-test. A failed post-activation smoke check restores previous routing. Status returns through private S3 to the WordPress screen.
 

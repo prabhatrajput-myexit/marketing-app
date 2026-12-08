@@ -1,6 +1,6 @@
 # WordPress and DEV implementation record
 
-Started December 7, 2026 (verification continued into December 8 UTC). WordPress is installed on AWS and its exported DEV site is deployed. Owner MFA handoff and broader acceptance remain open; this is not full-platform completion. Update this record as evidence is collected; do not infer completion from configuration files.
+Started December 7, 2026 (verification continued into December 8 UTC). WordPress is installed on AWS and its exported DEV site is deployed. The owner MFA gateway is now verified; broader authoring/recovery acceptance remains open. This is not full-platform completion. Update this record as evidence is collected; do not infer completion from configuration files.
 
 ## Readiness
 
@@ -65,7 +65,7 @@ All current work is confined to CMS/DEV. Production requirements remain open in 
 | Marketing account/region | 881441626827 / us-east-1; no production/app runtime changes |
 | CMS | `i-0409e726353c20900`, t4g.small, 20 GB encrypted gp3; SSM Online; WordPress/MariaDB/gateway running; publisher and backup timers active |
 | CMS DNS target | Owner added A `cms` → `54.160.51.135`; two public resolvers confirm. HTTPS redirects to Cognito; sign-in form HTTP 200. Root/www/app/email unchanged by this task |
-| CMS identity | Cognito Lite pool `us-east-1_QTsZoJ8Iu`, admin-only signup, TOTP required; sole owner created with notifications suppressed; owner group remains empty pending MFA proof |
+| CMS identity | Cognito Lite pool `us-east-1_QTsZoJ8Iu`, admin-only signup, TOTP required; sole owner created with notifications suppressed; owner TOTP is now enabled/preferred and marketing-owner membership verified on December 8 |
 | DEV | `dev.myexit.com`, CloudFront `E3K0WAXABXOZ5S` / `d3oyh5gsovnigl.cloudfront.net`; private site bucket `myexit-marketing-dev-site-881441626827` |
 | Artifact/backup storage | Private/versioned `myexit-marketing-dev-artifacts-881441626827` |
 | First frozen release | `20261208021638-b2653467b92c83f5`; 12 files, 201549 bytes; manifest SHA-256 `4b9a00e93bcb38a5a1429fcfd3250892b75171f51026492688a13ddd230c2eb0` |
@@ -79,10 +79,10 @@ All current work is confined to CMS/DEV. Production requirements remain open in 
 
 | Criterion | Actual evidence / remaining gate | Status |
 | --- | --- | --- |
-| SSDEV-01 | DNS/HTTPS and Cognito sign-in page verified; normal hosted owner MFA/login awaits enrollment. No additional editor requested. | Blocked on owner handoff |
+| SSDEV-01 | Owner completed fresh Cognito/TOTP sign-in and reached WordPress login; gateway AuthSuccess includes marketing-owner. WordPress dashboard/authoring flow still to be confirmed. | Partial |
 | SSDEV-02 | Custom theme, 93 valid Gutenberg blocks and export verified. Hosted desktop/mobile interactions pass. Full page/post/media/menu/SEO editing coverage remains open. | Partial |
 | SSDEV-03 | WordPress API test: draft save left publish state unchanged; draft edit during export rejected the release with no handoff. Normal UI draft flow remains open. | Partial |
-| SSDEV-04 | Hosted free export → private queue → Actions/OIDC → DEV succeeded; deployed status returned to CMS. Normal owner button flow awaits MFA. | Partial |
+| SSDEV-04 | Hosted free export → private queue → Actions/OIDC → DEV succeeded; deployed status returned to CMS. Normal owner button flow still awaits WordPress dashboard verification. | Partial |
 | SSDEV-05 | Owner credential works; anonymous/wrong credential/direct CDN/S3 denied; TLS/noindex/404 observed. Additional reviewers outside current scope. | Passed for sole-owner access gate |
 | SSDEV-06 | Export checks, 13 release/router tests and hosted browser flows pass. Full accessibility/performance review remains open. | Partial |
 | SSDEV-07 | Tampered digest/files, unsafe archive and incomplete export tests pass. Audited rollback/concurrent interrupted-upload drill remains open. | Partial |
@@ -117,12 +117,12 @@ README and readiness now point here for current implementation; architecture rec
 - DNS readback confirmed DEV apex A/AAAA and the unchanged app DEV alias `d397cfxgfk7yd7.cloudfront.net`. Public resolvers resolved DEV while macOS temporarily retained negative DNS cache; pre-propagation tests kept the correct TLS hostname with explicit distribution connection. No production/application DNS changes were made.
 - Credentials/enrollment instructions are in a mode-600 private local file outside Git. No password, owner email, TOTP secret or private backup is recorded in public knowledge. No account email/notification was sent.
 
-Remaining owner handoff: enroll TOTP through Cognito. Verify CONFIRMED status and SOFTWARE_TOKEN_MFA before adding the `marketing-owner` group, then verify normal CMS login and Publish to DEV button/status. Do not mark SSDEV-01 or the complete no-code authoring flow passed before that evidence exists.
+At the December 7 handoff, TOTP/group activation and normal CMS login were pending. The December 8 record below resolves the gateway access portion. The full WordPress authoring/Publish to DEV UI acceptance remains open until exercised through the dashboard.
 
 - [Actions publication 47974278929](https://github.com/prabhatrajput-myexit/marketing-app/actions/runs/47974278929) successfully deployed the final spacing correction as release `20261208025123-ab6c9fc31fa34bf5`. Its private status record includes actor, workflow run, source commit, manifest digest, source revision and previous release.
 - Existing-instance user data is now ignored after creation to avoid unnecessary stop/start on source-bundle changes; existing host source updates use verified SSM rollout. New/replacement instances still receive the configured bundle. This does not suppress changes to IAM, network, disk or instance size.
 
-- Final host source bundle `334a9e9e3b5fdf191562fae0a4d345148f5cb147937afb5667079f193b06e6c6` verified and extracted without restarting services. Final CMS OpenTofu plan returned **no changes**. Host disk uses 4.1 GB of 20 GB; both timers remain active. Final release status is deployed. Owner MFA enrollment remains the only access handoff blocker, with broader acceptance gaps listed above.
+- Final host source bundle `334a9e9e3b5fdf191562fae0a4d345148f5cb147937afb5667079f193b06e6c6` verified and extracted without restarting services. Final CMS OpenTofu plan returned **no changes**. Host disk uses 4.1 GB of 20 GB; both timers remain active. Final release status is deployed. At that checkpoint, owner MFA enrollment remained the access handoff blocker; December 8 findings below supersede that status.
 
 
 ## December 8 owner sign-in investigation
@@ -151,3 +151,19 @@ Unknown pending AWS access: actual MFA enrollment, current group membership and 
 References: [AWS TOTP setup](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-settings-mfa-totp.html), [AdminInitiateAuth](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_AdminInitiateAuth.html), [VerifySoftwareToken](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_VerifySoftwareToken.html). This adds SSDEV-01a (safe owner enrollment/retry/temporary-client cleanup), subordinate to SSDEV-01; the parent stays open pending actual owner MFA and hosted login.
 
 - Second owner-run attempt passed password authentication but the initial helper refused an unhandled response rather than granting access. Added the documented access-token enrollment path alongside MFA_SETUP: verify the token subject with Cognito GetUser, associate/verify TOTP for that same owner, enable preferred TOTP, then read back MFA. It never uses a first-login token to bypass the CMS group gate. Expanded enrollment tests to eight, including another-subject rejection and no token disclosure/group grant. Requested owner retry; successful enrollment remains to be verified.
+
+### Owner access activated — December 8
+
+The next owner-run authentication returned SOFTWARE_TOKEN_MFA. This is evidence of an existing registered authenticator even though AdminGetUser omitted the MFA preference fields. The initial inference that empty preference fields meant no authenticator was therefore incorrect. Enabled and selected the existing software-token preference with AdminSetUserMFAPreference; this operation does not replace the TOTP secret. Readback returned CONFIRMED, UserMFASettingList=[SOFTWARE_TOKEN_MFA], PreferredMfaSetting=SOFTWARE_TOKEN_MFA. [AWS preference semantics](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_AdminSetUserMFAPreference.html)
+
+Before granting access, verified marketing account ID, enabled/confirmed owner, configured owner-email match and verified email, pool MFA ON/software-token enabled, and user preferred TOTP. Added only this existing owner to marketing-owner and verified membership. No password reset, new user, relaxed MFA, gateway bypass, production or application change. Remaining Cognito clients: private-wordpress only; all attempted enrollment clients were removed.
+
+The helper now also verifies an existing SOFTWARE_TOKEN_MFA challenge without replacing its key, then records the preference. Ten isolated enrollment tests pass; live `--check` now reports MFA already enrolled. Owner was given a Cognito logout link with the allowed CMS redirect to clear the old session and asked to verify a fresh sign-in followed by `/wp-admin/`. Actual browser success is still pending at this checkpoint.
+
+### Successful browser verification
+
+Owner confirmed the WordPress login page after the fresh Cognito sign-in flow. Redacted gateway logs at December 8, approximately 18:20–18:21 America/New_York record AuthSuccess with marketing-owner in the authenticated session. This verifies the reported OAuth callback 403/500 access issue is resolved for the normal sign-in path. Anonymous CMS requests still enter Cognito; no gateway bypass was added.
+
+SSDEV-01a owner setup/access handoff: Passed for MFA preference activation, guarded owner-group grant, temporary-client cleanup and fresh gateway sign-in. The account's existing TOTP secret and password were preserved. The WordPress login is a separate second login; the owner was directed to username prabhat and the private WordPress password. WordPress dashboard operations and Publish to DEV through that dashboard are not claimed by this gateway verification. Production and application resources remain unchanged.
+
+Knowledge corrected: README/current status, architecture membership status, operations onboarding/credential distinction, this readiness/evidence record and the full acceptance ledger. Historical failed attempts remain documented as diagnostics, not success claims.

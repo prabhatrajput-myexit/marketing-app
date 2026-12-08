@@ -11,9 +11,10 @@ spec.loader.exec_module(module)
 
 
 class FakeAWS:
-    def __init__(self, account=module.ACCOUNT, enrolled=False, bad_password=False, first_token=False, token_user=module.USERNAME):
+    def __init__(self, account=module.ACCOUNT, enrolled=False, bad_password=False, first_token=False, token_user=module.USERNAME, existing_challenge=False):
         self.account, self.enrolled, self.bad_password = account, enrolled, bad_password
         self.first_token, self.token_user = first_token, token_user
+        self.existing_challenge = existing_challenge
         self.calls = []
 
     def __call__(self, operation, payload=None, service='cognito-idp'):
@@ -24,6 +25,7 @@ class FakeAWS:
         if operation == 'create-user-pool-client': return {'UserPoolClient': {'ClientId': 'test-client', 'ClientSecret': 'test-client-secret'}}
         if operation == 'admin-initiate-auth':
             if self.bad_password: raise module.EnrollmentError('admin-initiate-auth: NotAuthorizedException')
+            if self.existing_challenge: return {'ChallengeName': 'SOFTWARE_TOKEN_MFA', 'Session': 'test-existing-session'}
             if self.first_token: return {'AuthenticationResult': {'AccessToken': 'first-login-token'}}
             return {'ChallengeName': 'MFA_SETUP', 'Session': 'test-auth-session'}
         if operation == 'get-user': return {'Username': self.token_user, 'UserMFASettingList': []}
@@ -32,6 +34,9 @@ class FakeAWS:
             if payload['UserCode'] != '123456': raise module.EnrollmentError('verify-software-token: CodeMismatchException')
             return {'Status': 'SUCCESS', **({} if self.first_token else {'Session': 'test-verified-session'})}
         if operation == 'admin-respond-to-auth-challenge':
+            if self.existing_challenge:
+                if payload['ChallengeResponses']['SOFTWARE_TOKEN_MFA_CODE'] != '123456': raise module.EnrollmentError('admin-respond-to-auth-challenge: CodeMismatchException')
+                return {'AuthenticationResult': {'AccessToken': 'existing-mfa-token'}}
             if payload['Session'] != 'test-verified-session': raise AssertionError('Unverified session used')
             return {'AuthenticationResult': {'AccessToken': 'never-retain-or-display-this-token'}}
         if operation == 'admin-set-user-mfa-preference': self.enrolled = True; return {}
@@ -114,6 +119,22 @@ class EnrollmentTests(unittest.TestCase):
         aws = FakeAWS(first_token=True, token_user='different-user')
         with self.assertRaises(module.EnrollmentError): module.enroll(aws, ask=lambda _: 'test-password', show=lambda _: None)
         self.assertNotIn('associate-software-token', [op for op, _ in aws.calls])
+        self.assertEqual(aws.calls[-1][0], 'delete-user-pool-client')
+
+    def test_existing_authenticator_challenge_is_verified_without_replacing_key(self):
+        aws = FakeAWS(existing_challenge=True); answers = iter(['test-password', '123456']); output = []
+        module.enroll(aws, ask=lambda _: next(answers), show=output.append)
+        self.assertTrue(aws.enrolled)
+        self.assertNotIn('associate-software-token', [op for op, _ in aws.calls])
+        self.assertNotIn('admin-add-user-to-group', [op for op, _ in aws.calls])
+        self.assertNotIn('existing-mfa-token', '\n'.join(output))
+        self.assertEqual(aws.calls[-1][0], 'delete-user-pool-client')
+
+    def test_wrong_existing_authenticator_code_does_not_change_preference(self):
+        aws = FakeAWS(existing_challenge=True); answers = iter(['test-password', '000000', '000000', '000000'])
+        with self.assertRaises(module.EnrollmentError): module.enroll(aws, ask=lambda _: next(answers), show=lambda _: None)
+        self.assertFalse(aws.enrolled)
+        self.assertNotIn('admin-set-user-mfa-preference', [op for op, _ in aws.calls])
         self.assertEqual(aws.calls[-1][0], 'delete-user-pool-client')
 
 

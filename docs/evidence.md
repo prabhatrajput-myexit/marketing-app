@@ -50,4 +50,4 @@ The [WordPress + Simply Static status and DEV plan](wordpress-simply-static-plan
 
 ## December 8 CMS sign-in investigation
 
-Owner callback failures and the initial enrollment recovery are tracked in [the implementation record](wordpress-setup-record.md#december-8-owner-sign-in-investigation). The new local enrollment helper has eight passing security/cleanup tests and a successful read-only AWS preflight. Actual MFA enrollment/group activation and normal owner login remain pending; source tests do not prove those flows. No native/application or production change is included.
+Owner callback failures and the initial enrollment recovery are tracked in [the implementation record](wordpress-setup-record.md#december-8-owner-sign-in-investigation). The new local enrollment helper has ten passing security/cleanup tests and a successful read-only AWS preflight. TOTP preference and owner-group activation are verified by live AWS readback. Owner confirmed reaching WordPress login after fresh Cognito sign-in; gateway AuthSuccess includes marketing-owner. WordPress dashboard/publishing UI is still not claimed. No native/application or production change is included.

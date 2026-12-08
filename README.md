@@ -4,7 +4,7 @@ A MyExit-themed marketing website in its own repository, with an owner-private d
 
 **Current scope:** WordPress + Simply Static Free → private S3 release queue → GitHub Actions/OIDC → owner-restricted DEV S3/CloudFront. The custom Gutenberg theme preserves the approved MyExit design. No paid plugin, analytics, contact capture or production deployment is enabled.
 
-**DEV:** [dev.myexit.com](https://dev.myexit.com/) requires the owner's separate review credentials. **CMS:** [cms.myexit.com](https://cms.myexit.com/) has valid HTTPS and redirects to the identity sign-in page; the owner's Cognito/TOTP enrollment remains the access handoff gate. Provisioned infrastructure is not proof of completed owner login.
+**DEV:** [dev.myexit.com](https://dev.myexit.com/) requires the owner's separate review credentials. **CMS:** [cms.myexit.com](https://cms.myexit.com/) has valid HTTPS and redirects to the identity sign-in page; the sole owner's Cognito/TOTP access is active and verified through a fresh browser sign-in. WordPress uses a separate owner login after that gateway.
 
 The [implementation record](docs/wordpress-setup-record.md) is the current source of truth for resources, acceptance evidence, remaining work and future production scope. The [original audit/plan](docs/wordpress-simply-static-plan.md) preserves the starting point. The original [private Sites design preview](https://myexit-marketing-preview.yummy-kite-5393.chatgpt.site) remains available independently.
 
@@ -27,7 +27,7 @@ Edit `site/` and reload the browser. `dist/` is generated and ignored by Git. Th
 | `myexit.com` | Public production marketing | Not deployed by this project |
 | `www.myexit.com` | Redirect to production marketing | Not configured |
 | `dev.myexit.com` | Restricted marketing verification | CloudFront/private S3 provisioned; owner gate |
-| `cms.myexit.com` | Private WordPress authoring | WordPress installed; DNS/HTTPS verified; owner MFA handoff pending |
+| `cms.myexit.com` | Private WordPress authoring | WordPress installed; DNS/HTTPS and sole-owner MFA gateway verified |
 | `app.dev.myexit.com` | Existing development application | Separate project, unchanged |
 | `app.myexit.com` | Production application | Separate project, unchanged |
 
