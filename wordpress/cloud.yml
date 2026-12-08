@@ -5,6 +5,7 @@ services:
     environment:
       OAUTH2_PROXY_PROVIDER: oidc
       OAUTH2_PROXY_OIDC_ISSUER_URL: ${OAUTH_ISSUER:?Set issuer}
+      OAUTH2_PROXY_SCOPE: openid email profile
       OAUTH2_PROXY_CLIENT_ID: ${OAUTH_CLIENT_ID:?Set client}
       OAUTH2_PROXY_CLIENT_SECRET: ${OAUTH_CLIENT_SECRET:?Set secret}
       OAUTH2_PROXY_COOKIE_SECRET: ${OAUTH_COOKIE_SECRET:?Set cookie secret}

@@ -1,6 +1,6 @@
 # Delivery phases and acceptance
 
-The initial private preview and GitHub source are complete. The owner subsequently authorized low-cost, sole-owner WordPress + Simply Static Free and DEV implementation. [Current implementation evidence](wordpress-setup-record.md) supersedes historical “not provisioned” descriptions. CMS and DEV cloud resources now exist; owner DNS/MFA handoff and broader recovery/acceptance remain open. Production is explicitly deferred. This is not completion of the full supplied platform brief.
+The initial private preview and GitHub source are complete. The owner subsequently authorized low-cost, sole-owner WordPress + Simply Static Free and DEV implementation. [Current implementation evidence](wordpress-setup-record.md) supersedes historical “not provisioned” descriptions. CMS and DEV cloud resources, DNS and HTTPS now work; owner MFA handoff and broader recovery/acceptance remain open. Production is explicitly deferred. This is not completion of the full supplied platform brief.
 
 ## Phases
 
@@ -19,7 +19,7 @@ Stable IDs map to section 24 of the supplied brief. Full criteria remain open un
 
 | ID | Requirement | Current evidence/status | Required proof |
 | --- | --- | --- | --- |
-| AWS-01 | Authorized CMS access at cms.myexit.com | Partial: host and identity gateway provisioned; DNS/owner MFA not yet verified | MFA editor succeeds; unauthorized/direct-origin access denied |
+| AWS-01 | Authorized CMS access at cms.myexit.com | Partial: host, identity gateway, DNS and HTTPS verified; owner MFA handoff pending | MFA editor succeeds; unauthorized/direct-origin access denied |
 | AWS-02 | WordPress themes/plugins usable | Partial: custom theme + free export installed and locally verified | Selected theme/plugin compatibility matrix and export tests |
 | AWS-03 | No-code page/blog editing | Blocked | Content manager creates/edits page and post through normal UI |
 | AWS-04 | Draft saves do not deploy | Blocked | Save draft; verify no release or deployment event |

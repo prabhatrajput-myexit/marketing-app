@@ -18,4 +18,3 @@ provider "aws" {
   allowed_account_ids = ["881441626827"]
   default_tags { tags = { Project = "myexit-marketing", Environment = "dev", ManagedBy = "OpenTofu" } }
 }
-

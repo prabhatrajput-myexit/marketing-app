@@ -1,6 +1,6 @@
 # WordPress and DEV implementation record
 
-Started December 7, 2026. Current status: implementation in progress, not a completed deployment. Update this record as evidence is collected; do not infer completion from configuration files.
+Started December 7, 2026 (verification continued into December 8 UTC). WordPress is installed on AWS and its exported DEV site is deployed. Owner MFA handoff and broader acceptance remain open; this is not full-platform completion. Update this record as evidence is collected; do not infer completion from configuration files.
 
 ## Readiness
 
@@ -63,13 +63,13 @@ All current work is confined to CMS/DEV. Production requirements remain open in 
 | Item | Observed state |
 | --- | --- |
 | Marketing account/region | 881441626827 / us-east-1; no production/app runtime changes |
-| CMS | `i-0409e726353c20900`, t4g.small, 20 GB encrypted gp3; SSM Online; first-boot setup being verified |
-| CMS DNS target | A `cms` → `54.160.51.135`; owner asked to update only this GoDaddy record; root/www/app/email untouched |
+| CMS | `i-0409e726353c20900`, t4g.small, 20 GB encrypted gp3; SSM Online; WordPress/MariaDB/gateway running; publisher and backup timers active |
+| CMS DNS target | Owner added A `cms` → `54.160.51.135`; two public resolvers confirm. HTTPS redirects to Cognito; sign-in form HTTP 200. Root/www/app/email unchanged by this task |
 | CMS identity | Cognito Lite pool `us-east-1_QTsZoJ8Iu`, admin-only signup, TOTP required; sole owner created with notifications suppressed; owner group remains empty pending MFA proof |
 | DEV | `dev.myexit.com`, CloudFront `E3K0WAXABXOZ5S` / `d3oyh5gsovnigl.cloudfront.net`; private site bucket `myexit-marketing-dev-site-881441626827` |
 | Artifact/backup storage | Private/versioned `myexit-marketing-dev-artifacts-881441626827` |
 | First frozen release | `20261208021638-b2653467b92c83f5`; 12 files, 201549 bytes; manifest SHA-256 `4b9a00e93bcb38a5a1429fcfd3250892b75171f51026492688a13ddd230c2eb0` |
-| First activation | Trusted local administrator ran the same deployment script and verified the WordPress export over TLS before enabling DNS; this is not yet an Actions/OIDC run claim |
+| First activation | Trusted local administrator ran the same deployment script and verified the WordPress export over TLS before enabling DNS; Actions/OIDC publishing is now separately verified below |
 | Hosted negative checks | Anonymous 401, incorrect credential 401, owner 200, missing page 404, authenticated direct distribution 403, direct S3 object 403; noindex header observed |
 | Source checks | `npm run check/build` passed; 9 Python release tests and 4 router tests passed; Python compilation passed; PHP syntax checked in pinned WordPress container |
 | Package integrity | WordPress core checksums and Simply Static plugin checksums passed. Docker-specific `wp-config-docker.php` generated-file warning and non-writable CLI cache warning observed; no advisory audit claimed |
@@ -79,17 +79,17 @@ All current work is confined to CMS/DEV. Production requirements remain open in 
 
 | Criterion | Actual evidence / remaining gate | Status |
 | --- | --- | --- |
-| SSDEV-01 | Owner-only Cognito/host configured; normal hosted MFA/login still depends on DNS/enrollment. No additional editor requested. | Blocked on owner handoff |
-| SSDEV-02 | Custom theme and 93 valid Gutenberg homepage blocks; local export succeeds. Full page/post/media/menu/SEO editing coverage not yet complete. | Partial |
-| SSDEV-03 | Drafts do not trigger the explicit publisher by implementation; real draft/concurrent-edit negative flow still needs evidence. | Partial |
-| SSDEV-04 | Local free export → validated private artifact → DEV activation works. Hosted button/queue/status round trip still being verified. | Partial |
+| SSDEV-01 | DNS/HTTPS and Cognito sign-in page verified; normal hosted owner MFA/login awaits enrollment. No additional editor requested. | Blocked on owner handoff |
+| SSDEV-02 | Custom theme, 93 valid Gutenberg blocks and export verified. Hosted desktop/mobile interactions pass. Full page/post/media/menu/SEO editing coverage remains open. | Partial |
+| SSDEV-03 | WordPress API test: draft save left publish state unchanged; draft edit during export rejected the release with no handoff. Normal UI draft flow remains open. | Partial |
+| SSDEV-04 | Hosted free export → private queue → Actions/OIDC → DEV succeeded; deployed status returned to CMS. Normal owner button flow awaits MFA. | Partial |
 | SSDEV-05 | Owner credential works; anonymous/wrong credential/direct CDN/S3 denied; TLS/noindex/404 observed. Additional reviewers outside current scope. | Passed for sole-owner access gate |
-| SSDEV-06 | Local-link/private-origin/file checks and 13 security/release/router tests pass. Full accessibility/performance review remains open. | Partial |
+| SSDEV-06 | Export checks, 13 release/router tests and hosted browser flows pass. Full accessibility/performance review remains open. | Partial |
 | SSDEV-07 | Tampered digest/files, unsafe archive and incomplete export tests pass. Audited rollback/concurrent interrupted-upload drill remains open. | Partial |
-| SSDEV-08 | Reviewed CMS/DEV-only plans, account guards and scoped IAM; DEV apex only DNS changes. IAM simulator/negative-access evidence still pending. | Partial |
-| SSDEV-09 | Separate static origin deployed; controlled CMS outage drill still pending. | Partial |
-| SSDEV-10 | Backup code/timer and runbook exist; first backup, isolated restore, alert tests/RPO/RTO not yet verified. | Partial |
-| SSDEV-11 | Free 3.9.3 export and deployment code work; actual GitHub Actions/OIDC publishing run remains required. | Partial |
+| SSDEV-08 | Reviewed scoped plans/account guards; app DEV alias unchanged. IAM simulation denied CMS activation/application role/secrets and publisher CMS parameter/application role/secrets access. | Partial |
+| SSDEV-09 | DEV served its release during CMS maintenance restart while CMS HTTPS was unavailable. A prolonged CMS/database outage drill remains open. | Partial |
+| SSDEV-10 | First backup and isolated SQL restore passed (6 published pages, 1 owner, MyExit theme). Full host/media recovery, alerts and operational RPO/RTO remain open. | Partial |
+| SSDEV-11 | Free 3.9.3 hosted export, private handoff and successful Actions/OIDC publishing verified; no Pro license. | Passed for DEV automation |
 
 Web evidence is specific to this independent marketing service. For every SSDEV criterion, Android and iOS are **Not applicable to this implementation** because no native marketing route, application behavior, API or shared contract is changed. This does not claim native parity or testing; any later app integration must follow the application's three-platform gate. No independent reviewer signoff is claimed.
 
@@ -104,3 +104,22 @@ README and readiness now point here for current implementation; architecture rec
 - Resolve artifact noindex metadata before exact-byte production promotion.
 - Prove explicit audited rollback, failure/concurrency cases, full isolated recovery, backup independence and alert delivery.
 - Monitor actual AWS charges and disk/release growth; add approved notification destinations. Local completed exports currently accumulate and need a tested retention policy.
+
+## Hosted implementation results
+
+- Source `3564a4c2b3d1b60393d5705620ed87cc551dd8d5` pushed to main after [branch CI 47973087843](https://github.com/prabhatrajput-myexit/marketing-app/actions/runs/47973087843) passed. [Main CI 47973213084](https://github.com/prabhatrajput-myexit/marketing-app/actions/runs/47973213084) also passed.
+- [Actions publication 47973529999](https://github.com/prabhatrajput-myexit/marketing-app/actions/runs/47973529999) assumed the DEV OIDC role and deployed hosted WordPress release `20261208024522-1c200619a78cf17e` (12 files). The CMS worker read success back. Initial run 47973290591 proved authentication/empty-queue behavior and is not counted as a new release.
+- Automated Chrome on macOS exercised that hosted release at 1440px and responsive widths 320/390/768: no horizontal overflow; all planner choices, forward/reverse modal focus wrap, Escape, FAQ, mobile menu, guide navigation and Back worked; no page errors. These are web tests, not native-device evidence. Screenshots remain outside Git. A mobile text-space issue found visually was corrected in CMS content and seed generation, then exported again.
+- First cold hosted export was rejected because its content revision changed, with no publish request. Retry succeeded. A controlled local draft/edit API test confirmed unchanged publish state on draft save and terminal failure/no handoff if content changes during export. Temporary draft data was removed from the isolated CMS afterward.
+- Initial Amazon Linux lacked buildx. Added pinned Buildx 0.39.1 with official SHA-256 and fixed source-directory permissions; SSM repair completed installation. OAuth2 Proxy's default groups scope was incompatible with Cognito; explicitly selected `openid email profile` and verified the real sign-in form. Both fixes are in source and on the host.
+- Follow-up CMS plan applied four updates, no creates/deletes: narrow worker status-list/request-read permissions, conditional-write enforcement for requests, updated bootstrap and whitespace-only SecureString formatting. Source update SHA-256 `ca01102bf0ff5ffedbfc6da9f2898c68954175966e04c36b2d4b8df860e3a586` was verified on host. CMS restarted; DEV kept serving.
+- First backup `backups/20261208T024303Z/backup.tar.gz`: 73757 bytes, private encrypted/versioned S3. Isolated SQL restore took 4.5 seconds and recovered six published pages, one owner and the MyExit theme. Upload/config archive and source entries were inspected. This is a SQL recovery check, **not** a full server restore or operational RTO. The temporary container had no network or application volume and was removed afterward.
+- DNS readback confirmed DEV apex A/AAAA and the unchanged app DEV alias `d397cfxgfk7yd7.cloudfront.net`. Public resolvers resolved DEV while macOS temporarily retained negative DNS cache; pre-propagation tests kept the correct TLS hostname with explicit distribution connection. No production/application DNS changes were made.
+- Credentials/enrollment instructions are in a mode-600 private local file outside Git. No password, owner email, TOTP secret or private backup is recorded in public knowledge. No account email/notification was sent.
+
+Remaining owner handoff: enroll TOTP through Cognito. Verify CONFIRMED status and SOFTWARE_TOKEN_MFA before adding the `marketing-owner` group, then verify normal CMS login and Publish to DEV button/status. Do not mark SSDEV-01 or the complete no-code authoring flow passed before that evidence exists.
+
+- [Actions publication 47974278929](https://github.com/prabhatrajput-myexit/marketing-app/actions/runs/47974278929) successfully deployed the final spacing correction as release `20261208025123-ab6c9fc31fa34bf5`. Its private status record includes actor, workflow run, source commit, manifest digest, source revision and previous release.
+- Existing-instance user data is now ignored after creation to avoid unnecessary stop/start on source-bundle changes; existing host source updates use verified SSM rollout. New/replacement instances still receive the configured bundle. This does not suppress changes to IAM, network, disk or instance size.
+
+- Final host source bundle `334a9e9e3b5fdf191562fae0a4d345148f5cb147937afb5667079f193b06e6c6` verified and extracted without restarting services. Final CMS OpenTofu plan returned **no changes**. Host disk uses 4.1 GB of 20 GB; both timers remain active. Final release status is deployed. Owner MFA enrollment remains the only access handoff blocker, with broader acceptance gaps listed above.

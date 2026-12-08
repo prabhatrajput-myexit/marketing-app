@@ -62,7 +62,7 @@ output=[]
 for slug,source in pages:
     if not source:
         output.append(dict(path=slug,title='Guides',description='Explore MyExit guides to valuation and exit planning.',content=block('heading',{'level':1},'<h1 class="wp-block-heading">Explore the guides</h1>')+block('paragraph',{},'<p><a href="/guides/understanding-value/">Understanding value</a> · <a href="/guides/planning-ahead/">Planning ahead</a> · <a href="/guides/advisor-conversation/">Advisor conversations</a></p>')));continue
-    text=(ROOT/'site'/source).read_text().replace('/assets/','/wp-content/themes/myexit/assets/')
+    text=(ROOT/'site'/source).read_text().replace('/assets/','/wp-content/themes/myexit/assets/').replace('starts<br>with a little clarity.','starts<br> with a little clarity.')
     if slug=='privacy':text=text.replace('The preview is hosted through Sites with owner-only access.','This DEV preview is restricted to its owner. WordPress is the private authoring system; exported pages are served separately.')
     tree=Parser(text).root
     title=re.sub('<[^>]+>','',tree.find('title').html()).split(' — ')[0]

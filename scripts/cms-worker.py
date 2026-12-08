@@ -38,7 +38,9 @@ def run():
             if existing.get('status') in {'deployed','failed','superseded'}:continue
             status_path=PREPARED/folder.name/'status.json'
             try:
-                aws('s3api','get-object','--bucket',BUCKET,'--key','status/'+folder.name+'.json',str(status_path))
+                status_key='status/'+folder.name+'.json'
+                if not aws('s3api','list-objects-v2','--bucket',BUCKET,'--prefix',status_key).get('Contents'):continue
+                aws('s3api','get-object','--bucket',BUCKET,'--key',status_key,str(status_path))
                 result=json.loads(status_path.read_text())
                 if result.get('id')!=folder.name or result.get('status') not in {'deployed','failed','superseded'}:raise RuntimeError('Invalid deployment status.')
                 write_status(folder,result['status'],{'deployed':'Your release is live on the private DEV preview.','failed':'DEV deployment failed; the previous release remains available.','superseded':'A newer export replaced this queued release.'}[result['status']])
