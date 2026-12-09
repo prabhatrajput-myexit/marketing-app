@@ -2,6 +2,8 @@
 
 **Current CMS/DEV implementation evidence is in [wordpress-setup-record.md](wordpress-setup-record.md).** The December 3 preview and December 7 read-only audit below are preserved historical records; their “not deployed” statements describe those earlier stages.
 
+The December 8 follow-up authorizes direct valuation entry and **visible disabled** store buttons, superseding the discovery proposal to hide unverified stores. [Visitor-journey readiness, actual checks and DEV rollout](visitor-journeys-delivery.md) is the current delivery record. The original Sites design remains a separate historical preview.
+
 Executed December 3, 2026, on the owner's macOS workspace. This verifies the private static design preview only. The AWS platform acceptance ledger remains open in `implementation-plan.md`.
 
 | ID | Requirement / source | Implementation | Actual verification and observed result | Result |

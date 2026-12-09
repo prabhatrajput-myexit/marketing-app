@@ -41,7 +41,7 @@ test('app entry redirects GET and HEAD only to DEV without carrying query parame
   for (const method of ['GET', 'HEAD']) for (const uri of ['/go/app', '/go/app/']) {
     const response = request(uri, { method, querystring: { next: { value: 'https://example.org/' }, token: { value: 'private' } } });
     assert.equal(response.statusCode, 302);
-    assert.equal(response.headers.location.value, 'https://app.dev.myexit.com/');
+    assert.equal(response.headers.location.value, 'https://app.dev.myexit.com/valuation/step/1');
     assert.equal(response.headers['cache-control'].value, 'no-store');
     assert.equal(response.headers['referrer-policy'].value, 'no-referrer');
     assert.equal(response.headers['x-robots-tag'].value, 'noindex, nofollow, noarchive');

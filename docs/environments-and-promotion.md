@@ -9,8 +9,8 @@ Updated December 8, 2026. Owner source: implement `/go/app` for DEV only, docume
 | Environment | Marketing origin | `/go/app` destination | Access / indexing | Status |
 | --- | --- | --- | --- | --- |
 | CMS preview | `https://cms.myexit.com` | `https://dev.myexit.com/go/app` | Existing MFA/WordPress access, then DEV owner gate; noindex | DEV authoring helper |
-| DEV | `https://dev.myexit.com` | `https://app.dev.myexit.com/` | Owner review credential; noindex | Live and verified December 8; only authorized static deployment target |
-| PROD | `https://myexit.com` | Intended `https://app.myexit.com/`, verify before activation | Public marketing; approved indexing/copy | Planned only; no route, bucket, role or workflow provisioned |
+| DEV | `https://dev.myexit.com` | `https://app.dev.myexit.com/valuation/step/1` | Owner review credential; noindex | Fixed step-1 route; December 8 visitor-journey delivery evidence linked below |
+| PROD | `https://myexit.com` | Unset until verified; candidate valuation entry `https://app.myexit.com/valuation/step/1` | Public marketing; approved indexing/copy | Planned only; no route, bucket, role or workflow provisioned; see [launch checklist L02/L07](production-launch-checklist.md) |
 | Another environment | Explicit owner-approved hostname required | Explicit verified application origin required | Define access and indexing first | Not configured; no inferred hostname or PROD fallback |
 
 The application handles its own authentication. Marketing credentials/cookies are not transferred. Existing application deployments, DNS and data are outside this repository's authority.
@@ -18,7 +18,8 @@ The application handles its own authentication. Marketing credentials/cookies ar
 ## URL contract
 
 - Marketing navigation and assets use root-relative paths. The release packager pins assets to `/releases/<id>/...` so older documents retain matching assets.
-- Application navigation uses exactly `/go/app` (the router also accepts `/go/app/`). The header/footer use normal same-tab links with `rel=noreferrer`. The existing educational planner remains unchanged.
+- Application navigation uses exactly `/go/app` (the router also accepts `/go/app/`). Start my valuation links in the header, hero, closing section, footer and understanding-value guide use normal same-tab links with `rel=noreferrer`. The educational planner remains accessible through the homepage journey cards.
+- The December 8 owner follow-up supersedes the discovery recommendation to hide unavailable store links: both store labels are visible as native disabled buttons, without destinations or handlers. The homepage `/#get-app` anchor is navigation to that explanatory section, not a store redirect. No store URL, analytics or production destination is activated. See [delivery evidence](visitor-journeys-delivery.md).
 - DEV CloudFront checks the owner credential, approved Host, method and path before returning **302**, `Cache-Control: no-store`, `Referrer-Policy: no-referrer` and the fixed DEV application Location. GET/HEAD only; query parameters are discarded. Unknown `/go/` routes return 404. No open redirect, path forwarding or query-driven environment selection exists. Do not add fragments or tracking parameters to app links.
 - CMS preview uses the same paths but hands off to the protected DEV route. Simply Static excludes `/go` from crawling so it never exports an application page or a redirect stub. A page cannot claim the reserved namespace. The release validator permits only exact `/go/app` anchors, still rejects missing local files, and rejects hardcoded MyExit application origins in export text.
 - Canonical, sitemap and Open Graph URLs are separate metadata: the theme currently uses `https://myexit.com`. Do not replace them with `/go/app` or blanket-rewrite every absolute URL. External links remain their explicitly reviewed destinations.
