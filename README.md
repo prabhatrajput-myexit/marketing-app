@@ -39,6 +39,8 @@ Use Docker and a private `wordpress/.env.local` based on `.env.example`; never c
 
 `site/` is the original visual reference. Live content belongs in WordPress. The idempotent bootstrap seeds missing pages and preserves existing edits; it does not continuously synchronize the visual reference over CMS content.
 
+The DEV site now uses **Start my valuation** links through `/go/app` to valuation step 1. Apple and Google store buttons are visible but disabled, as requested, until a separately approved activation. The homepage Shortcode block `[myexit_store_buttons]` and shared footer use the same renderer. See [visitor-journey delivery and verification](docs/visitor-journeys-delivery.md).
+
 ## Project knowledge
 
 - [Environment URLs and future content promotion](docs/environments-and-promotion.md)

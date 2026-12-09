@@ -4,7 +4,15 @@
 
 Read [the setup record](wordpress-setup-record.md) for verified status. CMS uses `https://cms.myexit.com`; DEV uses `https://dev.myexit.com`. The production domain is outside current operations.
 
-Use `/go/app` for application links in CMS content, never a hardcoded environment app hostname. The DEV route requires the owner review credential and redirects only to the DEV app. See [environment links and promotion](environments-and-promotion.md) for the URL contract, reserved export routes, router rollout and future approval/configuration requirements. The header/footer provide Open app links; the educational planner is unchanged.
+Use `/go/app` for application links in CMS content, never a hardcoded environment app hostname. The DEV route requires the owner review credential and redirects only to DEV valuation step 1. See [environment links and promotion](environments-and-promotion.md) for the URL contract, reserved export routes, router rollout and future approval/configuration requirements. Start my valuation is the primary action; the educational planner remains on the homepage journey cards.
+
+### Visible disabled mobile store buttons
+
+The owner requested both exact store labels to stay visible and disabled. The homepage closing section uses the Gutenberg Shortcode block `[myexit_store_buttons]`; the footer calls the same theme renderer. Both output native `button disabled` controls, explanatory text and no destination/click handler. `wordpress/theme/assets/store-buttons.css` supplies readable disabled styling and stacked mobile layout. Keep one shortcode instance on the homepage so its `get-app` anchor and accessible status ID remain unique.
+
+There are intentionally no editable store URLs or activation toggle yet: a saved setting must not accidentally enable unverified downloads. A later approved store activation must verify the public listing, add narrowly scoped editor settings and revision tracking, and publish a new reviewed export. Do not remove `disabled` or replace the control with a placeholder `href` to simulate availability.
+
+Existing CMS content was updated with `scripts/update-visitor-journeys.php` and its checked replacements in `wordpress/seed/visitor-journeys.json`. Mount the PHP file read-only into the CLI container at `/opt/myexit/update-visitor-journeys.php`, run `wp eval-file /opt/myexit/update-visitor-journeys.php` for a dry run, and add `apply` only after backup/review. Reapplication is a no-op. A mismatched published page or changed target text stops before any page update. The script does not publish DEV. Seed generation uses the same changes for fresh installations; never reseed or replace the live database to update content.
 
 1. Sign in through Cognito with the sole owner account and TOTP, then use the separate WordPress owner login. Initial enrollment keeps the owner group empty until TOTP is verified; the sole owner was activated December 8. Account recovery is administrator-mediated; do not remove MFA to bypass enrollment.
 2. Edit pages, published posts, menus and the MyExit SEO description in WordPress. Saving a draft does not enqueue a release. The seed command preserves existing edited content.

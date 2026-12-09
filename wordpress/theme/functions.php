@@ -10,8 +10,25 @@ add_action('after_setup_theme', function () {
 });
 add_action('wp_enqueue_scripts', function () {
     wp_enqueue_style('myexit', get_template_directory_uri() . '/assets/style.css', [], '0.1.0');
+    wp_enqueue_style('myexit-stores', get_template_directory_uri() . '/assets/store-buttons.css', ['myexit'], '0.1.0');
     wp_enqueue_script('myexit', get_template_directory_uri() . '/assets/site.js', [], '0.1.0', ['strategy' => 'defer']);
 });
+
+// Unverified store listings intentionally remain visible but cannot navigate.
+// Render native disabled buttons, never placeholder links or click handlers.
+function myexit_store_buttons($placement = 'home') {
+    $placement = $placement === 'footer' ? 'footer' : 'home';
+    $status_id = 'myexit-store-status-' . $placement;
+    $anchor = $placement === 'home' ? ' id="get-app"' : '';
+    return '<div class="store-downloads"' . $anchor . '>'
+        . '<h3>Get the MyExit mobile app</h3>'
+        . '<p class="store-status" id="' . esc_attr($status_id) . '">Not available yet. Downloads are currently disabled.</p>'
+        . '<div class="store-buttons" role="group" aria-label="Mobile app downloads">'
+        . '<button class="button" type="button" disabled aria-describedby="' . esc_attr($status_id) . '">Download on the App Store</button>'
+        . '<button class="button" type="button" disabled aria-describedby="' . esc_attr($status_id) . '">Get it on Google Play</button>'
+        . '</div></div>';
+}
+add_shortcode('myexit_store_buttons', function () { return myexit_store_buttons(); });
 add_action('init', function () {
     register_post_meta('page', '_myexit_description', ['type'=>'string', 'single'=>true, 'show_in_rest'=>true, 'sanitize_callback'=>'sanitize_text_field', 'auth_callback'=>function(){return current_user_can('edit_pages');}]);
     register_post_meta('post', '_myexit_description', ['type'=>'string', 'single'=>true, 'show_in_rest'=>true, 'sanitize_callback'=>'sanitize_text_field', 'auth_callback'=>function(){return current_user_can('edit_posts');}]);

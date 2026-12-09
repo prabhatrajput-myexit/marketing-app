@@ -24,5 +24,6 @@ jobs:
         run: >-
           docker run --rm --entrypoint sh
           -v "$PWD/wordpress:/workspace:ro"
+          -v "$PWD/scripts:/scripts:ro"
           wordpress:7.1.5-php8.3-apache@sha256:5514072bf6fadd563e98959724880fbc0afb99455a8644e878d373aabf7706d5
-          -c 'for f in /workspace/theme/*.php /workspace/mu-plugins/*.php /workspace/bootstrap.php; do php -l "$f" || exit 1; done'
+          -c 'for f in /workspace/theme/*.php /workspace/mu-plugins/*.php /workspace/bootstrap.php /scripts/update-visitor-journeys.php; do php -l "$f" || exit 1; done'

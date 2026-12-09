@@ -37,7 +37,7 @@ function handler(event) {
   // Fixed target: never forward query parameters, credentials or user-supplied destinations.
   if (uri === '/go/app' || uri === '/go/app/') {
     var redirect = response(302, 'Found', '', false);
-    redirect.headers.location = { value: 'https://app.dev.myexit.com/' };
+    redirect.headers.location = { value: 'https://app.dev.myexit.com/valuation/step/1' };
     return redirect;
   }
   if (uri === '/go' || uri.indexOf('/go/') === 0) {

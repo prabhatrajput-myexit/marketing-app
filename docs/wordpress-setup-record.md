@@ -2,6 +2,8 @@
 
 Started December 7, 2026 (verification continued into December 8 UTC). WordPress is installed on AWS and its exported DEV site is deployed. The owner MFA gateway is now verified; broader authoring/recovery acceptance remains open. This is not full-platform completion. Update this record as evidence is collected; do not infer completion from configuration files.
 
+December 8 visitor-journey follow-up: the owner authorized implementation with visible disabled store buttons. [Current delivery evidence](visitor-journeys-delivery.md) records the direct step-1 CTA, checked CMS updates, disabled controls, successful DEV release and remaining production/native limits. Historical Open app/homepage routing evidence below describes the earlier release.
+
 ## Readiness
 
 | Field | Record | Source |

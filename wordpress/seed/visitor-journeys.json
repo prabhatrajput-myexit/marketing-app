@@ -1,0 +1,60 @@
+{
+  "home": [
+    {
+      "before": "<button class=\"button\" data-open=\"planner\">Find my starting point</button>",
+      "after": "<a class=\"button\" href=\"/go/app\" rel=\"noreferrer\">Start my valuation</a>"
+    },
+    {
+      "before": "<button class=\"button button-light\" data-open=\"planner\">Find my starting point</button>",
+      "after": "<a class=\"button button-light\" href=\"/go/app\" rel=\"noreferrer\">Start my valuation</a>"
+    },
+    {
+      "before": "No sign-up to explore. No pressure to sell.",
+      "after": "No sign-in needed to start. No pressure to sell."
+    },
+    {
+      "before": "This is a design preview of the MyExit marketing website. You can explore the guides and planning prompts here. The live valuation application will be linked after its launch is verified.",
+      "after": "You can start the valuation in the MyExit application without signing in. The questionnaire asks about your business; phone and email verification are required before viewing an estimate. This DEV preview is still being tested."
+    },
+    {
+      "before": "No. The planning prompts stay in this browser session. There are no lead forms, advertising trackers, or analytics scripts in this preview. Hosting and access services may process technical request data.",
+      "after": "The planning prompts stay in this browser session. This marketing preview has no lead forms, advertising trackers, or analytics scripts. The separate valuation application collects the answers and contact details you enter. Hosting and access services may process technical request data."
+    },
+    {
+      "before": "<p>Your business. Your pace. Your possibilities.</p>\n<!-- /wp:paragraph -->",
+      "after": "<p>Your business. Your pace. Your possibilities.</p>\n<!-- /wp:paragraph -->\n<!-- wp:shortcode -->\n[myexit_store_buttons]\n<!-- /wp:shortcode -->"
+    }
+  ],
+  "guides/understanding-value": [
+    {
+      "before": "This is a private design preview. The live MyExit valuation application is not connected.",
+      "after": "This is a private DEV preview. You can start the separate MyExit valuation using the Start my valuation link. Phone and email verification are required later in the application."
+    },
+    {
+      "before": "<a class=\"button\" href=\"/#your-next-step\">Find your starting point</a>",
+      "after": "<a class=\"button\" href=\"/go/app\" rel=\"noreferrer\">Start my valuation</a>"
+    }
+  ],
+  "guides/planning-ahead": [
+    {
+      "before": "This is a private design preview. The live MyExit valuation application is not connected.",
+      "after": "This is a private DEV preview. You can start the separate MyExit valuation using the Start my valuation link. Phone and email verification are required later in the application."
+    }
+  ],
+  "guides/advisor-conversation": [
+    {
+      "before": "This is a private design preview. The live MyExit valuation application is not connected.",
+      "after": "This is a private DEV preview. You can start the separate MyExit valuation using the Start my valuation link. Phone and email verification are required later in the application."
+    }
+  ],
+  "privacy": [
+    {
+      "before": "This notice describes this design preview only. A production privacy notice will be reviewed before public launch.",
+      "after": "This notice describes the marketing DEV preview only. The separate valuation application collects the answers and contact details you enter. A production privacy notice will be reviewed before public launch."
+    },
+    {
+      "before": "Any future contact form, analytics, consent controls, data retention policy, or application integration must be reviewed and documented before it is enabled.",
+      "after": "Start my valuation opens the separate DEV application. Marketing access credentials are not transferred. The mobile store buttons are disabled and do not open a store or send a request. Any future contact form, analytics, consent controls, or data retention changes must be reviewed before they are enabled."
+    }
+  ]
+}
