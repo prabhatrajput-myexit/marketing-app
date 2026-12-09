@@ -1,5 +1,7 @@
 # Valuation entry and disabled store buttons
 
+December 8 follow-up: the owner requested merging this delivery into `main` and a separate go-live document. The [production launch checklist](production-launch-checklist.md) consolidates open work, roles, dependencies, QA and release/rollback gates. This follow-up authorizes the source merge, not production deployment. The disabled-store decision remains unchanged.
+
 ## Readiness
 
 | Field | Record | Source |

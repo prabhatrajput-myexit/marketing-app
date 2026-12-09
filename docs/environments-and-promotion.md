@@ -10,7 +10,7 @@ Updated December 8, 2026. Owner source: implement `/go/app` for DEV only, docume
 | --- | --- | --- | --- | --- |
 | CMS preview | `https://cms.myexit.com` | `https://dev.myexit.com/go/app` | Existing MFA/WordPress access, then DEV owner gate; noindex | DEV authoring helper |
 | DEV | `https://dev.myexit.com` | `https://app.dev.myexit.com/valuation/step/1` | Owner review credential; noindex | Fixed step-1 route; December 8 visitor-journey delivery evidence linked below |
-| PROD | `https://myexit.com` | Intended `https://app.myexit.com/`, verify before activation | Public marketing; approved indexing/copy | Planned only; no route, bucket, role or workflow provisioned |
+| PROD | `https://myexit.com` | Unset until verified; candidate valuation entry `https://app.myexit.com/valuation/step/1` | Public marketing; approved indexing/copy | Planned only; no route, bucket, role or workflow provisioned; see [launch checklist L02/L07](production-launch-checklist.md) |
 | Another environment | Explicit owner-approved hostname required | Explicit verified application origin required | Define access and indexing first | Not configured; no inferred hostname or PROD fallback |
 
 The application handles its own authentication. Marketing credentials/cookies are not transferred. Existing application deployments, DNS and data are outside this repository's authority.

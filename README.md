@@ -43,6 +43,7 @@ The DEV site now uses **Start my valuation** links through `/go/app` to valuatio
 
 ## Project knowledge
 
+- [Production launch checklist](docs/production-launch-checklist.md)
 - [Environment URLs and future content promotion](docs/environments-and-promotion.md)
 - [Current CMS/DEV implementation and future work](docs/wordpress-setup-record.md)
 - [Readiness and decisions](docs/readiness.md)
