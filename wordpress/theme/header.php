@@ -8,5 +8,6 @@
 <button class="menu-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="main-navigation"><span></span><span></span></button>
 <nav id="main-navigation" aria-label="Main navigation">
 <?php $locations=get_nav_menu_locations(); foreach (wp_get_nav_menu_items($locations['primary'] ?? 0) ?: [] as $item) { echo '<a href="'.esc_url($item->url).'">'.esc_html($item->title).'</a>'; } ?>
+<a href="/go/app" rel="noreferrer">Open app</a>
 <button class="button button-small" data-open="planner">Find my starting point</button>
 </nav></div></header>

@@ -14,6 +14,17 @@ add_action('updated_post_meta', function($meta_id,$post_id,$key){if(in_array($ke
 add_action('updated_option',function($key){if(in_array($key,['blogname','blogdescription','theme_mods_myexit','stylesheet','template','permalink_structure'],true))myexit_content_changed();});
 add_filter('xmlrpc_enabled','__return_false');
 add_filter('ss_allow_relative_root','__return_true');
+// /go/ is an edge route, never a WordPress page or an application export.
+add_filter('ss_excluded_by_default',function($excluded){$excluded[]='/go';return $excluded;});
+add_action('template_redirect',function(){
+    $path=wp_parse_url($_SERVER['REQUEST_URI'] ?? '/',PHP_URL_PATH);
+    if (!in_array($path,['/go/app','/go/app/'],true)) return;
+    if (!in_array($_SERVER['REQUEST_METHOD'] ?? 'GET',['GET','HEAD'],true)) { status_header(405);exit; }
+    nocache_headers();
+    header('Referrer-Policy: no-referrer');
+    // Editor previews use the same authenticated DEV route as the exported site.
+    wp_redirect('https://dev.myexit.com/go/app',302,'MyExit DEV');exit;
+},0);
 add_filter('robots_txt',function(){return "User-agent: *\nDisallow: /\n";});
 add_filter('wp_sitemaps_enabled','__return_false');
 add_filter('ss_theme_asset_crawler_directories',function(){return [['basedir'=>get_template_directory().'/assets','baseurl'=>get_template_directory_uri().'/assets','slug'=>'myexit']];});

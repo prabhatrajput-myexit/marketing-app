@@ -27,6 +27,27 @@ class ReleaseBoundaryTests(unittest.TestCase):
     def test_broken_asset_is_rejected(self):
         (self.export/'site/assets/style.css').unlink()
         with self.assertRaisesRegex(ValueError,'Broken local link'):self.prepare()
+    def test_known_edge_navigation_survives_freeze_and_unpack_without_an_exported_page(self):
+        p=self.export/'site/index.html';p.write_text(HTML.replace('Home</a>','Home</a><a href="/go/app">Open app</a><a href="/go/app/">Open app</a>'))
+        out=self.prepare();manifest=out/'manifest.json'
+        release.unpack(out/'site.tar.gz',manifest,hashlib.sha256(manifest.read_bytes()).hexdigest(),self.root/'unpacked')
+        self.assertIn('href="/go/app"',(self.root/'unpacked/index.html').read_text())
+        self.assertFalse((self.root/'unpacked/go').exists())
+    def test_edge_allowlist_does_not_hide_broken_or_dynamic_links(self):
+        for url in ['/go/unknown','/go/app/other','/go/app?next=https://example.org','/go/app#section']:
+            with self.subTest(url=url):
+                (self.export/'site/index.html').write_text(HTML.replace('/#main',url))
+                with self.assertRaisesRegex(ValueError,'Broken local link'):self.prepare()
+        (self.export/'site/index.html').write_text(HTML.replace('/assets/style.css','/go/app'))
+        with self.assertRaisesRegex(ValueError,'Broken local link'):self.prepare()
+    def test_edge_namespace_cannot_be_shadowed_by_exported_files(self):
+        p=self.export/'site/go/app/index.html';p.parent.mkdir(parents=True);p.write_text(HTML)
+        with self.assertRaisesRegex(ValueError,'reserved edge routes'):self.prepare()
+    def test_hardcoded_environment_application_urls_are_rejected(self):
+        for host in ['app.dev.myexit.com','app.myexit.com','app.qa.myexit.com']:
+            with self.subTest(host=host):
+                (self.export/'site/index.html').write_text(HTML.replace('/#main','https://'+host+'/'))
+                with self.assertRaisesRegex(ValueError,'Environment-specific'):self.prepare()
     def test_symlinks_are_rejected(self):
         (self.export/'site/leak.txt').symlink_to('/etc/hosts')
         with self.assertRaisesRegex(ValueError,'Symlinks'):self.prepare()

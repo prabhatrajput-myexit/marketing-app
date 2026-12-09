@@ -4,6 +4,8 @@
 
 Read [the setup record](wordpress-setup-record.md) for verified status. CMS uses `https://cms.myexit.com`; DEV uses `https://dev.myexit.com`. The production domain is outside current operations.
 
+Use `/go/app` for application links in CMS content, never a hardcoded environment app hostname. The DEV route requires the owner review credential and redirects only to the DEV app. See [environment links and promotion](environments-and-promotion.md) for the URL contract, reserved export routes, router rollout and future approval/configuration requirements. The header/footer provide Open app links; the educational planner is unchanged.
+
 1. Sign in through Cognito with the sole owner account and TOTP, then use the separate WordPress owner login. Initial enrollment keeps the owner group empty until TOTP is verified; the sole owner was activated December 8. Account recovery is administrator-mediated; do not remove MFA to bypass enrollment.
 2. Edit pages, published posts, menus and the MyExit SEO description in WordPress. Saving a draft does not enqueue a release. The seed command preserves existing edited content.
 3. Choose **Publish to DEV** and refresh the screen for status. It exports a complete published-content snapshot. If content changes during export, the release fails and should be retried after edits finish.

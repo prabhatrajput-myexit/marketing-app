@@ -166,4 +166,18 @@ Owner confirmed the WordPress login page after the fresh Cognito sign-in flow. R
 
 SSDEV-01a owner setup/access handoff: Passed for MFA preference activation, guarded owner-group grant, temporary-client cleanup and fresh gateway sign-in. The account's existing TOTP secret and password were preserved. The WordPress login is a separate second login; the owner was directed to username prabhat and the private WordPress password. WordPress dashboard operations and Publish to DEV through that dashboard are not claimed by this gateway verification. Production and application resources remain unchanged.
 
+## DEV application links — December 8 request
+
+| Readiness | Record |
+| --- | --- |
+| Request / revision | Owner chat December 8, 2026 (exact timestamp unavailable): implement `/go/app` for DEV only; document later promotion to PROD/other environments; add a reusable skill and agent URL-impact check |
+| Inspected HEAD | `e6e02346f37e36696677cfcb0d754ab363a72cfe`; clean working tree |
+| Who / why | Owner reviews marketing and opens the existing DEV app; keep content independent of deployment domains |
+| What | URL-01 fixed authenticated DEV redirect; URL-02 accessible header/footer links and valid export; URL-03 promotion/environment knowledge; URL-04 reusable skill and every-task URL-impact rule |
+| Exclusions | No production resources, DNS, production routing, application code/accounts, new tracking or native application changes; original Sites reference remains separate |
+| When / where | Implement and verify in marketing repository, local isolated CMS and existing marketing AWS CMS/DEV only |
+| How | Router/security tests, exporter validation and real local export, PHP checks, browser inspection, DEV deployment/readback; preserve previous router/release and changed host files for rollback |
+
+Verified: DEV router currently has no `/go/app` route; release validator requires local links to resolve to files; CMS has header/footer templates; application DEV HTTPS responds 200. Sources: `infra/dev/viewer-request.js.tftpl`, `scripts/release.py`, `wordpress/theme/`, scoped AWS identity and HTTP checks. Verified: only DEV publisher exists; production remains unimplemented. Decision: exact `/go/app` and `/go/app/` use a non-cacheable 302 after DEV access checks, discard query parameters, and go only to `https://app.dev.myexit.com/`. CMS preview hands off to the protected DEV route. Reserve `/go/` from export crawling and allow only these known anchor routes in release validation. Add header/footer Open app links while preserving the planner. Unknown: browser/export/live acceptance remains pending until recorded below. No blocking requirements conflict identified.
+
 Knowledge corrected: README/current status, architecture membership status, operations onboarding/credential distinction, this readiness/evidence record and the full acceptance ledger. Historical failed attempts remain documented as diagnostics, not success claims.

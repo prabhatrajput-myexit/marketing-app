@@ -33,6 +33,16 @@ function handler(event) {
   if (!/^\/[a-zA-Z0-9_./-]*$/.test(uri) || /(^|\/)\.{1,2}(\/|$)/.test(uri) || uri.indexOf('//') !== -1) {
     return response(400, 'Bad Request', 'Invalid path.', false);
   }
+  // Environment routing stays outside the immutable WordPress content.
+  // Fixed target: never forward query parameters, credentials or user-supplied destinations.
+  if (uri === '/go/app' || uri === '/go/app/') {
+    var redirect = response(302, 'Found', '', false);
+    redirect.headers.location = { value: 'https://app.dev.myexit.com/' };
+    return redirect;
+  }
+  if (uri === '/go' || uri.indexOf('/go/') === 0) {
+    return response(404, 'Not Found', 'Page not found.', false);
+  }
   if (uri.indexOf('/releases/') === 0) {
     if (!/^\/releases\/[0-9]{14}-[a-f0-9]{16}\/(?:wp-content|wp-includes|assets)\/[a-zA-Z0-9_./-]+\.(?:css|js|svg|png|jpg|jpeg|gif|webp|avif|ico|woff|woff2|ttf)$/.test(uri)) {
       return response(404, 'Not Found', 'Page not found.', false);

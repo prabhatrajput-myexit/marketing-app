@@ -10,6 +10,8 @@ ALLOWED = {'.html','.css','.js','.svg','.xml','.txt','.png','.jpg','.jpeg','.gif
 TEXT = {'.html','.css','.js','.svg','.xml','.txt'}
 SECRET = re.compile(r'(?:AKIA|ASIA)[A-Z0-9]{16}|-----BEGIN [^-]*PRIVATE KEY-----|gh[pousr]_[A-Za-z0-9]{30,}|(?:localhost|127\.0\.0\.1)(?::\d+)?|cms(?:\.dev)?\.myexit\.com',re.I)
 MAX_BYTES = 50 * 1024 * 1024
+EDGE_LINKS = {'/go/app','/go/app/'}
+APP_ORIGIN = re.compile(r'https?://app(?:\.[a-z0-9-]+)*\.myexit\.com(?=[:/\s\"\'<>?#]|$)',re.I)
 
 def digest(data): return hashlib.sha256(data).hexdigest()
 def safe_name(name):
@@ -22,7 +24,7 @@ class Links(HTMLParser):
         a=dict(attrs)
         if 'id' in a:self.ids.add(a['id'])
         for key in ['src','href']:
-            if a.get(key):self.links.append(a[key])
+            if a.get(key):self.links.append((tag,key,a[key]))
         if tag=='script':self.in_script=not a.get('src')
     def handle_endtag(self,tag):
         if tag=='script':self.in_script=False
@@ -37,17 +39,20 @@ def validate(site,release_id=None):
         if p.is_symlink():raise ValueError('Symlinks are not allowed in releases.')
     html={}
     for name,path in files.items():
+        if name=='go' or name.startswith('go/'):raise ValueError('Export overlaps reserved edge routes: '+name)
         if not safe_name(name) or path.suffix.lower() not in ALLOWED or re.search(r'(^|/)(wp-admin|wp-json|\.env|wp-config)',name):raise ValueError('Forbidden export file: '+name)
         if path.suffix.lower() in TEXT:
             text=path.read_text()
             if SECRET.search(text):raise ValueError('Private address or possible credential in: '+name)
+            if APP_ORIGIN.search(text):raise ValueError('Environment-specific application URL in: '+name+'; use /go/app.')
             if re.search(r'(?:wp-login|admin-ajax|xmlrpc)\.php',text,re.I):raise ValueError('WordPress runtime dependency in: '+name)
             if path.suffix=='.html':
                 parsed=Links(text);html[name]=parsed
                 if parsed.inline_script:raise ValueError('Unreviewed inline script in: '+name)
                 if '<title>' not in text or 'name="description"' not in text:raise ValueError('Missing page metadata: '+name)
     for name,doc in html.items():
-        for url in doc.links:
+        for tag,key,url in doc.links:
+            if tag=='a' and key=='href' and url in EDGE_LINKS:continue
             split=urlsplit(url)
             if split.scheme in {'https','mailto','tel'}:continue
             if split.scheme or split.netloc:raise ValueError('Unsupported link scheme in: '+name)

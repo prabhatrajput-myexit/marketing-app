@@ -41,6 +41,7 @@ Use Docker and a private `wordpress/.env.local` based on `.env.example`; never c
 
 ## Project knowledge
 
+- [Environment URLs and future content promotion](docs/environments-and-promotion.md)
 - [Current CMS/DEV implementation and future work](docs/wordpress-setup-record.md)
 - [Readiness and decisions](docs/readiness.md)
 - [Current WordPress + Simply Static status and DEV plan](docs/wordpress-simply-static-plan.md)

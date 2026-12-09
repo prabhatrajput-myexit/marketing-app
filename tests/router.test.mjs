@@ -37,3 +37,26 @@ test('old versioned assets survive activation but old HTML cannot bypass active 
   assert.equal(request(`/releases/${release}/index.html`).statusCode, 404);
   assert.equal(request(`/releases/${release}/wp-config.php`).statusCode, 404);
 });
+test('app entry redirects GET and HEAD only to DEV without carrying query parameters', () => {
+  for (const method of ['GET', 'HEAD']) for (const uri of ['/go/app', '/go/app/']) {
+    const response = request(uri, { method, querystring: { next: { value: 'https://example.org/' }, token: { value: 'private' } } });
+    assert.equal(response.statusCode, 302);
+    assert.equal(response.headers.location.value, 'https://app.dev.myexit.com/');
+    assert.equal(response.headers['cache-control'].value, 'no-store');
+    assert.equal(response.headers['referrer-policy'].value, 'no-referrer');
+    assert.equal(response.headers['x-robots-tag'].value, 'noindex, nofollow, noarchive');
+    assert.equal(response.body, '');
+  }
+});
+test('app entry preserves auth, host and method restrictions and rejects unknown routes', () => {
+  assert.equal(request('/go/app', { headers: {} }).statusCode, 401);
+  assert.equal(request('/go/app', { headers: { authorization: { value: 'wrong' } } }).statusCode, 401);
+  for (const host of ['example.cloudfront.net', 'myexit.com', 'cms.myexit.com']) {
+    const response = request('/go/app', { headers: { authorization: { value: auth }, host: { value: host } } });
+    assert.equal(response.statusCode, 403);
+    assert.equal(response.headers.location, undefined);
+  }
+  assert.equal(request('/go/app', { method: 'POST' }).statusCode, 405);
+  for (const uri of ['/go', '/go/', '/go/app/other', '/go/unknown']) assert.equal(request(uri).statusCode, 404);
+  assert.equal(request('/go/%61pp').statusCode, 400);
+});
