@@ -51,4 +51,4 @@ Use Docker and a private `wordpress/.env.local` based on `.env.example`; never c
 - [Preview operations and future publishing workflow](docs/operations.md)
 - [Verification evidence](docs/evidence.md)
 
-The owner authorized DEV-only delivery and selected WordPress + Simply Static. CMS access, detailed architecture and expanded costs still need resolution before dependent implementation. The brief's full acceptance criteria remain open. No AWS workload, production DNS record, paid plugin, or marketing API was created as part of this preview or the December 7 audit.
+The owner authorized the current CMS/DEV implementation with WordPress + Simply Static Free. Full authoring, recovery and production acceptance remain open in the implementation record. Production, additional environments, paid plugins, analytics and marketing APIs require separate scope; none are activated by the future promotion design.

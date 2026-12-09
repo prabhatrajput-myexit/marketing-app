@@ -9,7 +9,7 @@ Updated December 8, 2026. Owner source: implement `/go/app` for DEV only, docume
 | Environment | Marketing origin | `/go/app` destination | Access / indexing | Status |
 | --- | --- | --- | --- | --- |
 | CMS preview | `https://cms.myexit.com` | `https://dev.myexit.com/go/app` | Existing MFA/WordPress access, then DEV owner gate; noindex | DEV authoring helper |
-| DEV | `https://dev.myexit.com` | `https://app.dev.myexit.com/` | Owner review credential; noindex | Only authorized deployment target |
+| DEV | `https://dev.myexit.com` | `https://app.dev.myexit.com/` | Owner review credential; noindex | Live and verified December 8; only authorized static deployment target |
 | PROD | `https://myexit.com` | Intended `https://app.myexit.com/`, verify before activation | Public marketing; approved indexing/copy | Planned only; no route, bucket, role or workflow provisioned |
 | Another environment | Explicit owner-approved hostname required | Explicit verified application origin required | Define access and indexing first | Not configured; no inferred hostname or PROD fallback |
 

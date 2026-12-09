@@ -51,11 +51,12 @@ The [WordPress + Simply Static status and DEV plan](wordpress-simply-static-plan
 ## December 8 CMS sign-in investigation
 
 Owner callback failures and the initial enrollment recovery are tracked in [the implementation record](wordpress-setup-record.md#december-8-owner-sign-in-investigation). The new local enrollment helper has ten passing security/cleanup tests and a successful read-only AWS preflight. TOTP preference and owner-group activation are verified by live AWS readback. Owner confirmed reaching WordPress login after fresh Cognito sign-in; gateway AuthSuccess includes marketing-owner. WordPress dashboard/publishing UI is still not claimed. No native/application or production change is included.
-# DEV environment links — December 8, 2026
+
+## DEV environment links — December 8, 2026
 
 - URL-01/02 local checks: 23 Python tests and six Node router tests pass. Cases include fixed DEV GET/HEAD redirect, anonymous/wrong credential/wrong host/method refusal, discarded query injection, unknown `/go/` paths, exact virtual anchor validation, exported namespace collisions and hardcoded application origins.
 - `npm run check`, `npm run build`, `git diff --check` and PHP syntax checks in the existing pinned local WordPress container pass.
 - Actual Simply Static export `20261208235848-bcf3ab2aeeb8779a`: prepare/unpack checksum verification passed for 12 files, seven HTML pages and 14 `/go/app` links; no `go` directory exported. Guide paths remain crawlable. Manifest SHA-256 `2af62c7730f33516106b92090662e2520b9bd422e3d39566785141926ebb2542`.
 - In-app browser on local CMS: header/footer links visible, desktop layout checked at 1280 and 900 pixels, mobile menu checked at 390×844. Keyboard Enter on Open app navigated to the protected DEV route; the unauthenticated browser stopped at its gate. Footer tab order reaches Preview privacy. These are web browser checks, not native Android/iOS tests or proof of an authenticated live redirect.
 - URL-03/04: environment/promotion contract added; AGENTS requires URL-impact classification for every task; versioned and locally installed `myexit-environment-urls` skill both passed the skill validator. Validator dependency PyYAML was installed in an isolated temporary virtual environment.
-- Live DEV rollout and post-deployment evidence are recorded in the setup record when completed. Production remains excluded.
+- Live DEV rollout passed: [publication 48192816277](https://github.com/prabhatrajput-myexit/marketing-app/actions/runs/48192816277), release `20261209000359-0b82c7e33a1cf76c`. Authenticated HTTP checked all seven pages/14 links and the fixed redirect; negative access/query/route checks passed. Direct browser navigation confirmed the DEV app landing page renders. [URL-01…04 acceptance and rollback references](wordpress-setup-record.md#url-0104-acceptance-and-rollout) record exact evidence and limits. Production remains excluded.
