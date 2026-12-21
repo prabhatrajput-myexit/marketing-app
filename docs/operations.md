@@ -6,6 +6,12 @@ Read [the setup record](wordpress-setup-record.md) for verified status. CMS uses
 
 Use `/go/app` for application links in CMS content, never a hardcoded environment app hostname. The DEV route requires the owner review credential and redirects only to DEV valuation step 1. See [environment links and promotion](environments-and-promotion.md) for the URL contract, reserved export routes, router rollout and future approval/configuration requirements. Start my valuation is the primary action; the educational planner remains on the homepage journey cards.
 
+### U.S. website policy pages
+
+The WordPress editor owns the published pages. The repository keeps the reviewed text for new installations in `wordpress/seed/policies.json`. Run `python3 scripts/seed-wordpress.py` to regenerate the Gutenberg seed after updating the policy source. Confirm the revision date in the generator when changing the policies. Do not use bootstrap to overwrite an existing CMS.
+
+For the December 21 policy migration, back up the existing privacy title, body and search description, and deploy the reviewed source files. Mount `scripts/update-policy-pages.php` read-only as `/opt/myexit/update-policy-pages.php` in the CLI service. Run `wp eval-file /opt/myexit/update-policy-pages.php` first. It accepts the checked previous privacy digest or the exact new copy, and refuses conflicting existing pages. Append `apply` only for a reviewed dry run. Verify zero remaining updates, inspect all five pages, then export separately. If interrupted, check for partial changes and avoid overwriting later edits. The previous six-page migration below predates this one.
+
 ### December 21 editorial migration
 
 The website policy is a draft for private review. The [launch checklist](production-launch-checklist.md#decisions-the-owner-needs-to-make) identifies information needed before public use. The published WordPress pages and SEO fields remain editable. Keep the current page paths and the protected DEV route.

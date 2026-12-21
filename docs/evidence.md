@@ -1,5 +1,15 @@
 # Preview verification evidence
 
+## US policy and contact pages
+
+December 21, 2026. Owner confirmed My Exit, Inc., the United States only and the contact, privacy and support mailboxes. URL impact covers four new root-relative pages, updated website privacy content, shared footer links, email links, canonical and social metadata, sitemap, export and restricted DEV delivery. No app, API, callback, production DNS, geographic access or indexing changes.
+
+- [Source and CI](https://github.com/prabhatrajput-myexit/marketing-app/actions/runs/50918040354) passed on `207e9d8`. Local checks included `npm run check`, `npm run build`, 26 Python and six router tests, PHP lint and diff checks. Real local WordPress export `20261221224631-f4c1347b5e54f6d0` passed prepare and unpack. Hosted preflight confirmed all six previous pages and verified their backup. The migration updated privacy and added terms, cookies, disclaimer and contact. All ten pages matched the reviewed titles, descriptions and bodies. Rerunning the dry run found zero changes.
+- [DEV publication](https://github.com/prabhatrajput-myexit/marketing-app/actions/runs/50918167408) deployed `20261221224739-2743e301ea3789eb` at 22:48 UTC. Manifest SHA-256 `8fc12cae1a4530fd70be51cdad0798f9954fa44284d456aafce3cd22ef8cf7c5`. Private CMS source bundle SHA-256 `7f994c3b7dfbaa18a305d72cfdf511a7ca4e20eca998d7f83127ff64c0a129ea`. All 20 site objects matched the verified hosted export. Ten sitemap URLs matched the published pages. Eleven HTML files including 404 retained noindex, disabled store controls and 25 app links in total. The live router changed only its release ID. CMS status was deployed and both timers were active.
+- Chrome replayed local and hosted archives at eight widths from 320 to 1440 with no horizontal overflow. Checked all five footer destinations, email labels and targets, logo navigation, menu, FAQ to privacy to guides path and canonical URLs. Actions verified authenticated DEV homepage delivery. Anonymous homepage, policy pages, contact, guides, app route and a logo returned 401 with noindex. CMS admin still redirected to Cognito with noindex.
+- No emails sent. A domain MX record was present. Delivery, monitoring, retention, legal approval, public address, app privacy notice, owner dashboard review, replacement-host selection, physical devices and production acceptance remain unverified. See [owner decisions](production-launch-checklist.md#decisions-the-owner-needs-to-make).
+- Rollback preparation only. Check for newer edits first. The host’s `/var/lib/myexit-deploy/policies-20261221/` holds `pages-before.json` and `before.tar.gz`. Restore only affected files and privacy fields, unpublish only the four pages created by this migration, and restore the saved DEV routing for `20261221224018-f2906d95d3a71ade` together. Retain immutable release files. No rollback performed.
+
 ## WordPress launch copy and privacy review
 
 December 21, 2026. URL impact includes privacy and guide navigation, page titles, descriptions, static export and private DEV publication. No change to app routing, APIs, callbacks, production DNS, data collection or indexing permissions.
