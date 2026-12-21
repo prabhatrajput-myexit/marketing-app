@@ -1,5 +1,13 @@
 # Preview verification evidence
 
+## Favicon production release
+
+December 21, 2026. The owner approved the local preview before the push. URL impact covers the six theme icon links and versioned asset paths. [Source checks](https://github.com/prabhatrajput-myexit/marketing-app/actions/runs/50929086101) passed on `d83e800`. The hosted CMS preflight verified the previous theme files, unchanged revision and ten page bodies, titles and descriptions. Backed up the previous icon and PHP file before installing the checked assets. All six icons matched the preview. Comparing with the previous hosted release after normalizing release paths and removing icon tags showed no other page changes.
+
+- [DEV publication](https://github.com/prabhatrajput-myexit/marketing-app/actions/runs/50929330217) passed authenticated delivery. All 25 deployed objects matched the checked archive. CMS reported deployed and both timers were active. Anonymous DEV icon requests returned 401, CMS admin redirected to sign-in and both retained noindex. The Actions runner warned that the pinned credential action ignores the allowed-account-ids input. Operator account checks and production provider restrictions were verified separately.
+- The marketing SSO operator bound the owner-approved favicon change to release `20261221235114-981d31310e77f935` at 23:53 UTC. Manifest SHA-256 `2b7c92a26769b3172e8716b6af3f14dd7e2946edd12f35d0da97ffd5b0236b27`, production configuration SHA-256 `128672c11887f2b54ae53a5adb0f55d650e2fd5f745bd82a7f8f5c467c3dbd2d`. The plan changed only the selected release. No post-activation drift. For rollback retain the [previous guides pair](#production-activation-before-dns-cutover).
+- All 25 public HTTPS objects matched the manifest. Chrome automatically requested the new SVG and received HTTP 200. Verified all six icon references, dimensions of the PNGs and decoded images across all ten public pages and the exported 404 document. The older pinned asset stayed accessible. The disabled valuation route returned 404. Browser checks do not cover native launcher shortcuts or existing user caches.
+
 ## Favicon preview
 
 December 21, 2026. URL impact covers the WordPress icon links and exported theme assets only. The local candidate extracts the navy X and blue arrow from the supplied RGB wordmark. The white background keeps the navy visible on dark browser tabs. No header, footer, app routing, indexing or DNS changes.

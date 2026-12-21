@@ -8,6 +8,8 @@ December 21, 2026. [Content and website privacy review](evidence.md#wordpress-la
 
 December 21 follow-up. The [U.S. policies and contact release](evidence.md#us-policy-and-contact-pages) was followed by [guides and production staging](evidence.md#guides-and-production-staging). The latter is the active restricted DEV release. The owner authorized a guides-only launch on www with GoDaddy forwarding the apex. [Production activation](evidence.md#production-activation-before-dns-cutover) verified the certificate and CloudFront delivery before public DNS cutover. [Public www verification](evidence.md#public-www-verification) followed the owner’s CNAME change. Policy review and mailbox delivery still need confirmation.
 
+The [December 21 favicon release](evidence.md#favicon-production-release) supersedes the initial guides release on DEV and production. The owner approved the X and arrow preview. The header, footer and page content are unchanged.
+
 ## Readiness
 
 | Field | Record | Source |
