@@ -4,7 +4,9 @@
 <body <?php body_class(); ?>><?php wp_body_open(); ?>
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header"><div class="container nav-row">
-<a class="brand" href="<?php echo esc_url(home_url('/')); ?>" aria-label="MyExit home"><img src="<?php echo esc_url(get_template_directory_uri().'/assets/mark.svg'); ?>" alt="" width="34" height="34">MyExit<span class="brand-period">.</span></a>
+<a class="brand" href="/">
+    <img src="<?php echo esc_url(get_template_directory_uri().'/assets/myexit-wordmark.svg'); ?>" alt="MyExit home" width="144" height="53">
+</a>
 <button class="menu-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="main-navigation"><span></span><span></span></button>
 <nav id="main-navigation" aria-label="Main navigation">
 <?php $locations=get_nav_menu_locations(); foreach (wp_get_nav_menu_items($locations['primary'] ?? 0) ?: [] as $item) { echo '<a href="'.esc_url($item->url).'">'.esc_html($item->title).'</a>'; } ?>

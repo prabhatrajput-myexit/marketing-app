@@ -1,6 +1,27 @@
 # Preview verification evidence
 
-**Current CMS/DEV implementation evidence is in [wordpress-setup-record.md](wordpress-setup-record.md).** The December 3 preview and December 7 read-only audit below are preserved historical records; their “not deployed” statements describe those earlier stages.
+## WordPress branding and launch review
+
+December 21, 2026, America/New_York. Starting source `5f9e106`. URL impact covers header/footer home navigation, theme assets, 404 metadata and static export. DNS, public indexing, production app routing and deployment are [planned](production-launch-checklist.md). No change to the app, APIs, authentication callbacks, tracking or environment mappings.
+
+- WordPress theme 0.2.0 uses the supplied no-tagline RGB SVG in the header and full RGB SVG in the footer. Both unpacked files matched their originals byte for byte. No separate square logo was supplied. The existing favicon remains. The theme corrects duplicate Gutenberg spacing in grid/flex rows, keeps the short-screen menu scrollable and gives footer links at least 44 CSS pixels of height.
+- Local Simply Static export `20261221222035-43b03d287480b8bf` passed release preparation and verified unpack. The manifest SHA-256 was `4bf9d06f37212db201f53252fdf328a9e6217b1f4048b284bb1b8be169abaef9` for 16 files, 233606 bytes. All seven HTML pages retained versioned logos, private noindex and disabled store controls. The six canonical URLs matched the sitemap. The 404 omitted canonical and Open Graph URL tags, and a missing local WordPress path returned HTTP 404. The export still disallows crawling.
+- Chrome on macOS opened local WordPress and exercised the unpacked export using local request interception for release paths. All seven pages loaded both logos without horizontal overflow at 320, 390, 601, 768, 851, 960, 1101 and 1440 CSS pixels. Checked logo home navigation by click and keyboard, the mobile menu, Get the app anchor, privacy link and short landscape menu scrolling at 740×320. No page errors or failed requests in the final run. These are responsive browser checks. Physical phones, native clients and screen readers were not tested.
+- Local CMS preview returned 302 to the protected DEV route without the supplied query. The export retained 17 portable valuation links. Anonymous hosted checks returned 401 for DEV and its app route, and 302 to Cognito for CMS admin, with noindex headers. Both public marketing hostnames returned HTTP 200 with a script targeting `/lander`. Both authoritative DNS servers returned zero A and AAAA answers for `app.myexit.com`. Recheck before launch.
+- Local theme PHP lint, 23 Python tests, six Node router tests, `npm run check`, `npm run build` and `git diff --check` passed. The npm scripts cover the separate static prototype. WordPress checks above used the actual local CMS and export. The initial local review ended with an expired AWS session. The owner renewed access for the private rollout below.
+
+### Hosted branding rollout
+
+December 21, 2026. After AWS SSO renewal the marketing account, CMS host, previous theme checksums, unchanged WordPress content revision and empty pending queue were verified. The existing host received only the four updated theme files and two new logos. The six file checksums and PHP syntax passed. Neither database content nor access settings were changed.
+
+- [GitHub Actions publication 50915477163](https://github.com/prabhatrajput-myexit/marketing-app/actions/runs/50915477163) deployed `20261221223223-07bd8e132ed5a412` to restricted DEV at 22:33 UTC. Manifest SHA-256 `d5c230ae4ac5a2eb7570d4c132c9a99b7077d7d8bc30df7cb51f6fac5d747e1a`. The workflow’s authenticated HTTPS homepage check passed. All 16 DEV objects matched the verified hosted archive byte for byte. The live router changed only its release ID. The CMS worker wrote back `deployed`, and the publishing and backup timers remained active.
+- Chrome repeated the seven-page responsive checks using a local replay of that hosted archive, including both logo links and the short landscape menu. Anonymous DEV homepage, app route and release-specific logo requests returned 401 with noindex. CMS admin returned 302 to Cognito with noindex. No authenticated dashboard walkthrough, live interactive owner session, physical device test or production change was performed.
+- The private source bundle SHA-256 is `83fb8d1979b21d61a9e3cca84bd69577a170f4c36e6d9f1d4deee82a07544ff6`. It includes the new theme. The Actions checkout identifies the existing publisher, while this bundle identifies the CMS files. GitHub source and future replacement-host bootstrap selection still need reconciliation under L12.
+- Rollback preparation only. Restore the four theme files from the host’s `/var/lib/myexit-deploy/branding-20261221/before.tar.gz`, remove only the two newly introduced theme SVGs after restoring templates and restore the saved DEV routing for release `20261209003144-e833d3d39399d086`. Retain release assets and verify restricted access, CMS and publishing. No rollback drill performed.
+
+## Historical preview evidence
+
+**Earlier CMS/DEV implementation evidence is in [wordpress-setup-record.md](wordpress-setup-record.md).** The December 3 preview and December 7 read-only audit below are preserved historical records; their “not deployed” statements describe those earlier stages.
 
 The December 8 follow-up authorizes direct valuation entry and **visible disabled** store buttons, superseding the discovery proposal to hide unverified stores. [Visitor-journey readiness, actual checks and DEV rollout](visitor-journeys-delivery.md) is the current delivery record. The original Sites design remains a separate historical preview.
 

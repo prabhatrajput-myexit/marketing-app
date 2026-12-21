@@ -4,6 +4,8 @@ Started December 7, 2026 (verification continued into December 8 UTC). WordPress
 
 December 8 visitor-journey follow-up: the owner authorized implementation with visible disabled store buttons. [Current delivery evidence](visitor-journeys-delivery.md) records the direct step-1 CTA, checked CMS updates, disabled controls, successful DEV release and remaining production/native limits. Historical Open app/homepage routing evidence below describes the earlier release.
 
+December 21, 2026. [Branding rollout and verification](evidence.md#hosted-branding-rollout) records the official logo assets, current private DEV release, CMS status readback and remaining bootstrap work. The [production launch plan](production-launch-checklist.md) remains pending.
+
 ## Readiness
 
 | Field | Record | Source |

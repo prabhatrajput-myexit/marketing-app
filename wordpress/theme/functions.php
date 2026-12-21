@@ -11,6 +11,7 @@ add_action('after_setup_theme', function () {
 add_action('wp_enqueue_scripts', function () {
     wp_enqueue_style('myexit', get_template_directory_uri() . '/assets/style.css', [], '0.1.0');
     wp_enqueue_style('myexit-stores', get_template_directory_uri() . '/assets/store-buttons.css', ['myexit'], '0.1.0');
+    wp_enqueue_style('myexit-theme', get_stylesheet_uri(), ['myexit'], wp_get_theme()->get('Version'));
     wp_enqueue_script('myexit', get_template_directory_uri() . '/assets/site.js', [], '0.1.0', ['strategy' => 'defer']);
 });
 
@@ -47,6 +48,11 @@ add_action('save_post', function ($id) {
 });
 remove_action('wp_head', 'rel_canonical');
 add_action('wp_head', function () {
+    echo '<link rel="icon" type="image/svg+xml" href="' . esc_url(get_template_directory_uri() . '/assets/mark.svg') . '">';
+    if (is_404()) {
+        echo '<meta name="description" content="Page not found. Return to MyExit to explore the business planning guides.">';
+        return;
+    }
     $description = get_post_meta(get_queried_object_id(), '_myexit_description', true) ?: 'Understand your business and plan your next chapter with MyExit.';
     $path = is_front_page() ? '/' : wp_parse_url(get_permalink(), PHP_URL_PATH);
     $canonical = 'https://myexit.com' . ($path ?: '/');
@@ -55,7 +61,6 @@ add_action('wp_head', function () {
     echo '<meta property="og:title" content="' . esc_attr(wp_get_document_title()) . '">';
     echo '<meta property="og:description" content="' . esc_attr($description) . '">';
     echo '<meta property="og:type" content="website"><meta property="og:url" content="' . esc_url($canonical) . '">';
-    echo '<link rel="icon" type="image/svg+xml" href="' . esc_url(get_template_directory_uri() . '/assets/mark.svg') . '">';
 });
 // Keep exports free of WordPress runtime endpoints, admin toolbar and emoji calls.
 add_filter('show_admin_bar', '__return_false');

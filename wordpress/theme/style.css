@@ -1,9 +1,41 @@
 /*
 Theme Name: MyExit
 Description: Editable MyExit marketing pages, designed for Simply Static export.
-Version: 0.1.0
+Version: 0.2.0
 Requires at least: 7.1
 Requires PHP: 8.3
 Text Domain: myexit
 License: GPL-2.0-or-later
 */
+
+/* WordPress-specific layout. The seed script refreshes assets/style.css. */
+.brand img { display: block; height: auto; margin: 0; }
+.footer-top { border-bottom: 0; padding-bottom: 0; }
+.footer-top .brand { margin-right: auto; }
+.footer-top > a:not(.brand) { display: flex; align-items: center; min-height: 44px; }
+.footer-top > a:not(.brand):hover { text-decoration: underline; }
+nav > .button:hover { color: white; }
+
+/* These rows already use grid/flex gaps. Gutenberg also adds block spacing. */
+.wp-block-group:is(.hero-grid, .hero-actions, .principles-row, .why-grid,
+    .inline-points, .process-grid, .next-grid, .resource-grid, .faq-grid) > * {
+    margin-block-start: 0;
+}
+
+@media (min-width: 851px) and (max-width: 960px) {
+    .nav-row { gap: 16px; }
+    nav { gap: 14px; }
+}
+@media (max-width: 850px) {
+    .site-header .brand img { width: 128px; }
+    nav.is-open { max-height: calc(100dvh - 76px); overflow-y: auto; }
+    nav.is-open > a { flex-shrink: 0; }
+    .footer-top .brand { flex-basis: 100%; }
+}
+@media (max-width: 600px) {
+    .footer-top { grid-template-columns: 1fr; gap: 4px; }
+    .footer-top .brand { margin-bottom: 12px; }
+}
+@media (max-width: 389px) {
+    .hero-copy h1 { font-size: clamp(2.25rem, 11.5vw, 2.9rem); }
+}

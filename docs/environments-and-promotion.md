@@ -1,6 +1,6 @@
 # Environment links and content promotion
 
-Updated December 8, 2026. Owner source: implement `/go/app` for DEV only, document promotion to PROD/other environments, and check environment URLs on every task. This contract supplements [architecture](architecture.md), [operations](operations.md) and the dated [implementation evidence](wordpress-setup-record.md#dev-application-links--december-8-request). Future design is not deployment authorization.
+Updated December 21, 2026. This contract supplements [architecture](architecture.md), [operations](operations.md) and the dated [implementation evidence](wordpress-setup-record.md#dev-application-links--december-8-request). Future design is not deployment authorization.
 
 ## One CMS, independent static destinations
 
@@ -18,6 +18,8 @@ The application handles its own authentication. Marketing credentials/cookies ar
 ## URL contract
 
 - Marketing navigation and assets use root-relative paths. The release packager pins assets to `/releases/<id>/...` so older documents retain matching assets.
+- WordPress theme 0.2.0 uses `/` for both logo links. The header wordmark, full footer logo and theme stylesheet must ship under the same release as the HTML. Verify `wp-content/themes/myexit/assets/myexit-wordmark.svg`, `assets/myexit-logo.svg` and the theme root `style.css` in the packaged theme. Verified in the [December 21 private DEV deployment](evidence.md#hosted-branding-rollout).
+- On normal published pages the canonical and Open Graph URL use the public path on `https://myexit.com`. The theme’s 404 output omits canonical and Open Graph metadata so a missing URL cannot claim the homepage identity. Preserve HTTP 404 at the edge.
 - Application navigation uses exactly `/go/app` (the router also accepts `/go/app/`). Start my valuation links in the header, hero, closing section, footer and understanding-value guide use normal same-tab links with `rel=noreferrer`. The educational planner remains accessible through the homepage journey cards.
 - The December 8 owner follow-up supersedes the discovery recommendation to hide unavailable store links: both store labels are visible as native disabled buttons, without destinations or handlers. The homepage `/#get-app` anchor is navigation to that explanatory section, not a store redirect. No store URL, analytics or production destination is activated. See [delivery evidence](visitor-journeys-delivery.md).
 - DEV CloudFront checks the owner credential, approved Host, method and path before returning **302**, `Cache-Control: no-store`, `Referrer-Policy: no-referrer` and the fixed DEV application Location. GET/HEAD only; query parameters are discarded. Unknown `/go/` routes return 404. No open redirect, path forwarding or query-driven environment selection exists. Do not add fragments or tracking parameters to app links.
