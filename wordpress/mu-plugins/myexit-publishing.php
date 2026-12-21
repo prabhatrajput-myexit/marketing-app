@@ -49,21 +49,25 @@ add_action('template_redirect',function(){
     echo '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
     foreach(get_posts(['post_type'=>['page','post'],'post_status'=>'publish','numberposts'=>-1]) as $post){
         $path=wp_parse_url(get_permalink($post),PHP_URL_PATH);
-        echo '<url><loc>'.esc_html('https://myexit.com'.$path).'</loc></url>';
+        echo '<url><loc>'.esc_html('https://www.myexit.com'.$path).'</loc></url>';
     }
     echo '</urlset>';exit;
 });
 
-function myexit_start_export() {
+function myexit_start_export($guides_candidate = false) {
+    if ($guides_candidate && !(defined('WP_CLI') && WP_CLI)) {
+        return new WP_Error('cli_required', 'Launch candidate preparation requires WP-CLI.');
+    }
     if (!class_exists('Simply_Static\\Plugin')) return new WP_Error('missing_exporter','Simply Static Free is not installed.');
     $state=myexit_release_state();
     if (in_array($state['status'] ?? '',['exporting','packaging'],true)) return new WP_Error('busy','An export is already running.');
     $id=gmdate('YmdHis').'-'.bin2hex(random_bytes(8));
     $path=myexit_release_root().'/'.$id;
     $plugin=Simply_Static\Plugin::instance();
-    $started=$plugin->run_static_export(0,'export',function()use($id,$path){
+    $started=$plugin->run_static_export(0,'export',function()use($id,$path,$guides_candidate){
         if (!wp_mkdir_p($path.'/site')) return false;
         $state=['id'=>$id,'status'=>'exporting','started_at'=>gmdate('c'),'source_revision'=>get_option('myexit_content_revision','initial'),'actor'=>get_current_user_id()];
+        if ($guides_candidate) $state['profile']='public-guides';
         update_option('myexit_release_state',$state,false);
         Simply_Static\Options::instance()->set('local_dir',$path.'/site')->set('delivery_method','local')->save();
         return 'export';

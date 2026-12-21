@@ -1,7 +1,10 @@
 <?php
 // WP-CLI only. Validate all published pages before writing any changes.
 if (!defined('WP_CLI') || !WP_CLI) exit(1);
-$patches = json_decode(file_get_contents('/opt/myexit/seed/launch-copy.json'), true, 512, JSON_THROW_ON_ERROR);
+$guides = ($args[0] ?? '') === 'guides-only';
+if ($guides) array_shift($args);
+$file = $guides ? 'guides-only.json' : 'launch-copy.json';
+$patches = json_decode(file_get_contents('/opt/myexit/seed/' . $file), true, 512, JSON_THROW_ON_ERROR);
 $updates = [];
 foreach ($patches as $path => $changes) {
     $post = get_page_by_path($path);

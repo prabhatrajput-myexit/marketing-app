@@ -1,0 +1,149 @@
+{
+  "home": [
+    {
+      "field": "content",
+      "before": "<a class=\"button\" href=\"/go/app\" rel=\"noreferrer\">Start my valuation</a>",
+      "after": "<a class=\"button\" href=\"/guides/\">Explore the guides</a>"
+    },
+    {
+      "field": "content",
+      "before": "<a class=\"button button-light\" href=\"/go/app\" rel=\"noreferrer\">Start my valuation</a>",
+      "after": "<a class=\"button button-light\" href=\"/guides/\">Explore the guides</a>"
+    },
+    {
+      "field": "content",
+      "before": "What could your<br>business be<br><em>worth?</em>",
+      "after": "Plan for what’s<br> <em>next.</em>"
+    },
+    {
+      "field": "content",
+      "before": "Explore a preliminary valuation range for your business. Use it to plan ahead, whether you’re thinking of selling soon or years from now.",
+      "after": "Learn how to read a business valuation, think through your exit options and prepare for a conversation with an advisor."
+    },
+    {
+      "field": "content",
+      "before": "Start in the MyExit app. No commitment to sell.",
+      "after": "Read at your own pace. No sign-up required."
+    },
+    {
+      "field": "content",
+      "before": "See how it works",
+      "after": "Plan your next step"
+    },
+    {
+      "field": "content",
+      "before": "href=\"#how-it-works\"",
+      "after": "href=\"#your-next-step\""
+    },
+    {
+      "field": "content",
+      "before": "How the valuation<br> <em>works</em>",
+      "after": "Preparing for a<br> <em>valuation</em>"
+    },
+    {
+      "field": "content",
+      "before": "Have your recent revenue and profit figures handy.",
+      "after": "Start with your records and a question you want to answer."
+    },
+    {
+      "field": "content",
+      "before": "Open the MyExit app and answer questions about your industry, business history and finances.",
+      "after": "Write down what your business does, how it earns revenue and which responsibilities depend on you."
+    },
+    {
+      "field": "content",
+      "before": "The estimate depends on your answers. Check the figures you used and note any assumptions you want to discuss.",
+      "after": "If you have an estimate, check which financial periods it covers and which assumptions could change the range."
+    },
+    {
+      "field": "content",
+      "before": "No. You can use the guides and planning checklists to explore your options at any stage. Starting a valuation doesn’t commit you to a sale.",
+      "after": "No. The guides and planning checklists can help you explore your options at any stage."
+    },
+    {
+      "field": "content",
+      "before": "What happens when I start a valuation?",
+      "after": "Can I get a valuation on this website?"
+    },
+    {
+      "field": "content",
+      "before": "“Start my valuation” opens the MyExit app. The questionnaire asks about your business. Expect to verify your phone number and email address before viewing an estimate.",
+      "after": "No. Our guides explain how to read a valuation and prepare for a discussion with an advisor. This website does not calculate an estimate or collect your financial records."
+    },
+    {
+      "field": "content",
+      "before": "The checklist uses your selection in this browser tab and resets when you reload. The valuation app separately collects the information you enter there.",
+      "after": "Your selection stays in this browser tab and resets when you reload."
+    },
+    {
+      "field": "content",
+      "before": "Ready to explore<br><em>your business value?</em>",
+      "after": "Which question<br><em>comes first for you?</em>"
+    }
+  ],
+  "guides/understanding-value": [
+    {
+      "field": "content",
+      "before": "<a class=\"button\" href=\"/go/app\" rel=\"noreferrer\">Start my valuation</a>",
+      "after": "<a class=\"button\" href=\"/guides/\">Explore the guides</a>"
+    },
+    {
+      "field": "content",
+      "before": "The MyExit application is designed to provide a preliminary range from the information you supply. An initial estimate is not a formal appraisal, an offer from a buyer, or a promise about a future transaction.",
+      "after": "A preliminary range depends on the information supplied and the assumptions behind it. It cannot tell you what a buyer will offer. Read the <a href=\"/disclaimer/\">valuation disclaimer</a> for more context."
+    }
+  ],
+  "privacy": [
+    {
+      "field": "content",
+      "before": "This policy covers our website, guides, planning checklist and emails you send us. The valuation app handles information separately.",
+      "after": "This policy covers our website, guides, planning checklist and the messages you send us by email."
+    },
+    {
+      "field": "content",
+      "before": "Opening the valuation app",
+      "after": "Business records"
+    },
+    {
+      "field": "content",
+      "before": "“Start my valuation” opens the separate MyExit app. The website does not forward your planning selection or URL query parameters. The app collects the business answers and contact details you enter there. Review the app’s privacy information before sharing those details.",
+      "after": "The guides and planning checklist do not ask you to upload records or enter financial figures. Keep private records in a secure location when using these resources."
+    },
+    {
+      "field": "content",
+      "before": "Tell us whether your request relates to the website, an email or the app.",
+      "after": "Tell us whether your request relates to the website or an email."
+    }
+  ],
+  "terms": [
+    {
+      "field": "content",
+      "before": "Separate services",
+      "after": "Website privacy"
+    },
+    {
+      "field": "content",
+      "before": "The valuation link opens a separate application. Review its terms and privacy information before entering business or contact details. Our",
+      "after": "Please keep financial documents out of email inquiries. Our"
+    }
+  ],
+  "cookies": [
+    {
+      "field": "content",
+      "before": "You can manage cookies and cached files in your browser settings. The separate valuation app may use different technologies. Check its privacy information when you open it.",
+      "after": "You can manage cookies and cached files in your browser settings. The guides and planning checklist work without tracking cookies."
+    }
+  ],
+  "contact": [
+    {
+      "field": "content",
+      "before": "Website and app support",
+      "after": "Website support"
+    },
+    {
+      "field": "description",
+      "before": "Contact My Exit, Inc. by email for general inquiries, website and app support, or privacy questions in the United States.",
+      "after": "Contact My Exit, Inc. by email for general inquiries, website support or privacy requests in the United States."
+    }
+  ]
+}

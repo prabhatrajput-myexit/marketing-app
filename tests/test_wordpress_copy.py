@@ -20,7 +20,7 @@ class WordPressCopyTests(unittest.TestCase):
             shutil.copytree(ROOT / 'site', root / 'site')
             seed = root / 'wordpress/seed'
             seed.mkdir(parents=True)
-            for name in ('visitor-journeys.json', 'launch-copy.json', 'policies.json'):
+            for name in ('visitor-journeys.json', 'launch-copy.json', 'policies.json', 'guides-only.json'):
                 shutil.copyfile(SEED / name, seed / name)
             subprocess.run([sys.executable, str(script)], check=True, capture_output=True)
             self.assertEqual((seed / 'content.json').read_bytes(), (SEED / 'content.json').read_bytes())
@@ -31,6 +31,7 @@ class WordPressCopyTests(unittest.TestCase):
             with self.subTest(page=path):
                 self.assertNotRegex(str(page), r'(?i)preview|still being tested|dev\.myexit\.com')
                 self.assertTrue(page['description'].strip())
+                self.assertNotRegex(str(page), r'(?i)/go/app|start my valuation|valuation app|open the myexit app')
         self.assertIn('href="/privacy/"', pages['home']['content'])
         self.assertEqual(pages['home']['content'].count('[myexit_store_buttons]'), 1)
         self.assertIn('Website privacy policy', pages['privacy']['title'])

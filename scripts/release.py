@@ -4,6 +4,7 @@ import argparse, hashlib, json, re, shutil, sys, tarfile
 from pathlib import Path, PurePosixPath
 from html.parser import HTMLParser
 from urllib.parse import urlsplit, unquote
+from xml.etree import ElementTree
 
 RELEASE_ID = re.compile(r'^[0-9]{14}-[a-f0-9]{16}$')
 ALLOWED = {'.html','.css','.js','.svg','.xml','.txt','.png','.jpg','.jpeg','.gif','.webp','.avif','.ico','.woff','.woff2','.ttf','.pdf'}
@@ -67,6 +68,50 @@ def validate(site,release_id=None):
             if split.fragment and target in html and split.fragment not in html[target].ids:raise ValueError('Missing link target in '+name+': '+url)
     return files
 
+GUIDE_PAGES = {
+    'index.html', 'guides/index.html', 'guides/understanding-value/index.html',
+    'guides/advisor-conversation/index.html', 'guides/planning-ahead/index.html',
+    'privacy/index.html', 'terms/index.html', 'contact/index.html',
+    'cookies/index.html', 'disclaimer/index.html',
+}
+PUBLIC_ROBOTS = 'User-agent: *\nAllow: /\nSitemap: https://www.myexit.com/sitemap.xml\n'
+PRIVATE_META = '<meta name="robots" content="noindex, nofollow">'
+
+
+def review_guides(site, files, *, before_freeze=False):
+    """Only the ten reviewed pages can become indexable. Never mutate frozen releases."""
+    pages = {name for name in files if name.endswith('.html')}
+    if pages != GUIDE_PAGES | {'404.html'}:
+        raise ValueError('Unexpected guides release page list.')
+    robots = site / 'robots.txt'
+    expected = 'User-agent: *\nDisallow: /\n' if before_freeze else PUBLIC_ROBOTS
+    if robots.read_text() != expected:
+        raise ValueError('Unexpected guides robots policy.')
+    urls = {'https://www.myexit.com/' + page[:-len('index.html')] for page in GUIDE_PAGES}
+    sitemap = ElementTree.parse(site / 'sitemap.xml')
+    if {loc.text for loc in sitemap.iterfind('.//{*}loc')} != urls:
+        raise ValueError('Unexpected public sitemap.')
+    for name in pages:
+        text = files[name].read_text()
+        if re.search(r'/go/|start my valuation|valuation app|private preview|dev\.myexit\.com', text, re.I):
+            raise ValueError('Unapproved app or preview content in ' + name)
+        if name == '404.html':
+            if PRIVATE_META not in text:
+                raise ValueError('Missing noindex on error page.')
+            continue
+        url = 'https://www.myexit.com/' + name[:-len('index.html')]
+        if f'<link rel="canonical" href="{url}">' not in text or f'property="og:url" content="{url}"' not in text:
+            raise ValueError('Unexpected guides metadata in ' + name)
+        if before_freeze:
+            if text.count(PRIVATE_META) != 1:
+                raise ValueError('Unexpected source robots metadata in ' + name)
+            files[name].write_text(text.replace(PRIVATE_META, ''))
+        elif re.search(r'noindex|nofollow', text, re.I):
+            raise ValueError('Blocked indexing in public guides: ' + name)
+    if before_freeze:
+        robots.write_text(PUBLIC_ROBOTS)
+
+
 def prepare(export,output):
     ready=json.loads((export/'ready.json').read_text());rid=ready.get('id','')
     if not RELEASE_ID.fullmatch(rid) or ready.get('status')!='exported':raise ValueError('A successful completed export is required.')
@@ -80,6 +125,11 @@ def prepare(export,output):
         if sitemap.exists():
             data=sitemap.read_bytes();shutil.rmtree(site/'sitemap.xml');(site/'sitemap.xml').write_bytes(data)
         files=validate(site)
+        profile=ready.get('profile','private')
+        if profile not in ('private','public-guides'):
+            raise ValueError('Unknown export profile.')
+        if profile=='public-guides':
+            review_guides(site,files,before_freeze=True)
         assets=[name for name in files if Path(name).suffix not in {'.html','.xml','.txt'}]
         for path in files.values():
             if path.suffix not in TEXT:continue
@@ -90,6 +140,9 @@ def prepare(export,output):
             path.write_text(text)
         files=validate(site,rid)
         manifest={'schema':1,'id':rid,'source_revision':ready['source_revision'],'created_at':ready['completed_at'],'files':{n:{'sha256':digest(p.read_bytes()),'bytes':p.stat().st_size} for n,p in sorted(files.items())}}
+        if profile=='public-guides':
+            review_guides(site,files)
+            manifest['profile']=profile
         manifest_data=(json.dumps(manifest,sort_keys=True,separators=(',',':'))+'\n').encode()
         (target/'manifest.json').write_bytes(manifest_data)
         with tarfile.open(target/'site.tar.gz','w:gz') as archive:
@@ -115,7 +168,9 @@ def unpack(archive,manifest_path,expected_digest,dest):
             record=manifest['files'][m.name]
             if digest(data)!=record['sha256'] or len(data)!=record['bytes']:raise ValueError('File checksum mismatch.')
             target=dest/m.name;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(data)
-    validate(dest,rid)
+    files=validate(dest,rid)
+    if manifest.get('profile')=='public-guides':
+        review_guides(dest,files)
     return manifest
 
 if __name__=='__main__':

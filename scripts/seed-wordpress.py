@@ -69,14 +69,6 @@ for slug,source in pages:
     output.append(dict(path=slug,title=title,description=description,content=''.join(convert(c) for c in tree.find('main').children)))
 seed=ROOT/'wordpress/seed';seed.mkdir(parents=True,exist_ok=True)
 # Apply the same reviewed text changes used for existing CMS pages. Never reseed a live DB.
-for filename in ['visitor-journeys.json', 'launch-copy.json']:
-    patches=json.loads((seed/filename).read_text())
-    for page in output:
-        for change in patches.get(page['path'],[]):
-            field=change.get('field','content')
-            if page[field].count(change['before']) != 1:
-                raise ValueError(f"Review {filename} replacement for {page['path']} {field}")
-            page[field]=page[field].replace(change['before'],change['after'])
 # Policy pages have their own editorial source independent of the old Sites preview.
 for slug, page in json.loads((seed/'policies.json').read_text()).items():
     label = 'CONTACT' if slug == 'contact' else 'UPDATED DECEMBER 21, 2026'
@@ -90,6 +82,16 @@ for slug, page in json.loads((seed/'policies.json').read_text()).items():
     parts.append('<a class="button" href="/guides/">Explore the guides</a>')
     content = ''.join(convert(node) for node in Parser(''.join(parts)).root.children)
     output.append(dict(path=slug, title=page['title'], description=page['description'], content=content))
+for filename in ['visitor-journeys.json', 'launch-copy.json', 'guides-only.json']:
+    patches=json.loads((seed/filename).read_text())
+    for page in output:
+        if page['path'] == 'privacy' and filename != 'guides-only.json':
+            continue  # Earlier migrations targeted the retired prototype policy.
+        for change in patches.get(page['path'],[]):
+            field=change.get('field','content')
+            if page[field].count(change['before']) != 1:
+                raise ValueError(f"Review {filename} replacement for {page['path']} {field}")
+            page[field]=page[field].replace(change['before'],change['after'])
 (seed/'content.json').write_text(json.dumps(output,ensure_ascii=False,indent=2)+'\n')
 assets=ROOT/'wordpress/theme/assets';assets.mkdir(parents=True,exist_ok=True)
 for path in (ROOT/'site/assets').iterdir():shutil.copy2(path,assets/path.name)

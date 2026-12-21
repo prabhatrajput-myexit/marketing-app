@@ -68,4 +68,47 @@ class ReleaseBoundaryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'Unsafe archive'):release.unpack(archive,p,hashlib.sha256(p.read_bytes()).hexdigest(),self.root/'unpacked')
         self.assertFalse((self.root/'escape.txt').exists())
 
+
+class PublicGuideTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        root = Path(self.tmp.name)
+        self.site = root / 'site'
+        self.site.mkdir()
+        urls = []
+        for name in release.GUIDE_PAGES:
+            url = 'https://www.myexit.com/' + name[:-len('index.html')]
+            urls.append(f'<url><loc>{url}</loc></url>')
+            path = self.site / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(release.PRIVATE_META + f'<link rel="canonical" href="{url}"><meta property="og:url" content="{url}">')
+        (self.site / '404.html').write_text(release.PRIVATE_META)
+        (self.site / 'robots.txt').write_text('User-agent: *\nDisallow: /\n')
+        (self.site / 'sitemap.xml').write_text('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(urls) + '</urlset>')
+        self.files = {p.relative_to(self.site).as_posix(): p for p in self.site.rglob('*') if p.is_file()}
+
+    def test_guides_only_indexing_before_freeze(self):
+        release.review_guides(self.site, self.files, before_freeze=True)
+        before = {name: p.read_bytes() for name,p in self.files.items()}
+        release.review_guides(self.site, self.files)
+        self.assertEqual(before, {name: p.read_bytes() for name,p in self.files.items()})
+        self.assertIn('noindex', self.files['404.html'].read_text())
+        self.assertNotIn('noindex', self.files['index.html'].read_text())
+        self.assertIn('https://www.myexit.com/sitemap.xml', self.files['robots.txt'].read_text())
+
+    def test_app_or_unexpected_pages_fail_closed(self):
+        with self.assertRaisesRegex(ValueError, 'page list'):
+            release.review_guides(self.site, {**self.files, 'draft.html': self.files['index.html']}, before_freeze=True)
+        with self.files['index.html'].open('a') as f:
+            f.write('<a href="/go/app">App</a>')
+        with self.assertRaisesRegex(ValueError, 'app or preview'):
+            release.review_guides(self.site, self.files, before_freeze=True)
+
+    def test_mismatched_sitemap_rejected(self):
+        sitemap = self.files['sitemap.xml']
+        sitemap.write_text(sitemap.read_text().replace('www.myexit.com', 'myexit.com'))
+        with self.assertRaisesRegex(ValueError, 'sitemap'):
+            release.review_guides(self.site, self.files, before_freeze=True)
+
 if __name__=='__main__':unittest.main()

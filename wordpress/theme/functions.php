@@ -46,6 +46,10 @@ add_action('save_post', function ($id) {
     if (!isset($_POST['myexit_seo_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['myexit_seo_nonce'])), 'myexit_seo') || !current_user_can('edit_post', $id) || wp_is_post_revision($id)) return;
     if (isset($_POST['myexit_description'])) update_post_meta($id, '_myexit_description', sanitize_text_field(wp_unslash($_POST['myexit_description'])));
 });
+add_filter('document_title_parts', function ($parts) {
+    if (is_front_page()) $parts['title'] = 'MyExit | Business valuation and exit planning guides';
+    return $parts;
+});
 remove_action('wp_head', 'rel_canonical');
 add_action('wp_head', function () {
     echo '<link rel="icon" type="image/svg+xml" href="' . esc_url(get_template_directory_uri() . '/assets/mark.svg') . '">';
@@ -55,7 +59,7 @@ add_action('wp_head', function () {
     }
     $description = get_post_meta(get_queried_object_id(), '_myexit_description', true) ?: 'Understand your business and plan your next chapter with MyExit.';
     $path = is_front_page() ? '/' : wp_parse_url(get_permalink(), PHP_URL_PATH);
-    $canonical = 'https://myexit.com' . ($path ?: '/');
+    $canonical = 'https://www.myexit.com' . ($path ?: '/');
     echo '<meta name="description" content="' . esc_attr($description) . '">';
     echo '<link rel="canonical" href="' . esc_url($canonical) . '">';
     echo '<meta property="og:title" content="' . esc_attr(wp_get_document_title()) . '">';

@@ -1,0 +1,32 @@
+// Marketing only. Application routes stay closed until a production target is verified.
+var activeRelease = '${release_id}';
+
+function errorResponse(code) {
+  return { statusCode: code, headers: {
+    'cache-control': { value: 'no-store' },
+    'referrer-policy': { value: 'no-referrer' },
+    'x-robots-tag': { value: 'noindex, nofollow' }
+  }, body: '' };
+}
+
+function handler(event) {
+  var r = event.request;
+  var host = r.headers.host && r.headers.host.value;
+  if (host !== 'www.myexit.com') return errorResponse(403);
+  if (r.method !== 'GET' && r.method !== 'HEAD') return errorResponse(405);
+  if (!activeRelease) return errorResponse(503);
+  var uri = r.uri;
+  if (!/^\/[a-zA-Z0-9_./-]*$/.test(uri) || /(^|\/)\.{1,2}(\/|$)/.test(uri) || uri.indexOf('//') !== -1) return errorResponse(400);
+  if (uri === '/go' || uri.indexOf('/go/') === 0) return errorResponse(404);
+  var pinned = uri.indexOf('/releases/') === 0;
+  if (pinned && !/^\/releases\/[0-9]{14}-[a-f0-9]{16}\/wp-content\/[a-zA-Z0-9_./-]+\.(css|js|svg|png|jpg|jpeg|gif|webp|avif|ico|woff|woff2|ttf)$/.test(uri)) return errorResponse(404);
+  delete r.headers.authorization;
+  r.cookies = {};
+  r.querystring = {};
+  if (!pinned) {
+    if (uri.charAt(uri.length - 1) === '/') uri += 'index.html';
+    else if (uri.split('/').pop().indexOf('.') === -1) uri += '/index.html';
+    r.uri = '/releases/' + activeRelease + uri;
+  }
+  return r;
+}

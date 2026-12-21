@@ -4,7 +4,7 @@
         <img src="<?php echo esc_url(get_template_directory_uri().'/assets/myexit-logo.svg'); ?>" alt="MyExit home — Know Your Worth. Own Your Future." width="248" height="110" loading="lazy">
     </a>
     <a href="/guides/">Explore the guides</a>
-    <a href="/go/app" rel="noreferrer">Start my valuation</a>
+    <a href="/#your-next-step">Planning checklist</a>
     <a href="/contact/">Contact us</a>
 </div>
 <?php echo myexit_store_buttons('footer'); ?>
