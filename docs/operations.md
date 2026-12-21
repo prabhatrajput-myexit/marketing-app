@@ -6,6 +6,14 @@ Read [the setup record](wordpress-setup-record.md) for verified status. CMS uses
 
 Use `/go/app` for application links in CMS content, never a hardcoded environment app hostname. The DEV route requires the owner review credential and redirects only to DEV valuation step 1. See [environment links and promotion](environments-and-promotion.md) for the URL contract, reserved export routes, router rollout and future approval/configuration requirements. Start my valuation is the primary action; the educational planner remains on the homepage journey cards.
 
+### December 21 editorial migration
+
+The website policy is a draft for private review. The [launch checklist](production-launch-checklist.md#decisions-the-owner-needs-to-make) identifies information needed before public use. The published WordPress pages and SEO fields remain editable. Keep the current page paths and the protected DEV route.
+
+For a fresh CMS, the seed generator applies `visitor-journeys.json` and then `launch-copy.json`. For an existing CMS already on the December 8 content, back up the six page bodies, titles, SEO descriptions and changed source files. Mount `scripts/update-launch-copy.php` read-only at `/opt/myexit/update-launch-copy.php` in the existing CLI service. Run `wp eval-file /opt/myexit/update-launch-copy.php` first. Review any mismatch with the editor before proceeding. Run with the additional argument `apply` only for the reviewed update. Repeat the dry run and check for zero pending pages before exporting. Do not rerun older migrations over the new wording.
+
+The migration preflights all six pages, checks for changes again per page and verifies saved values. A failure after writing starts can leave some pages updated. Pause publishing, inspect the saved pages, then recover only affected fields from backup if needed. WordPress revisions alone may omit SEO metadata. An export requires a separate action.
+
 ### Visible disabled mobile store buttons
 
 The owner requested both exact store labels to stay visible and disabled. The homepage closing section uses the Gutenberg Shortcode block `[myexit_store_buttons]`; the footer calls the same theme renderer. Both output native `button disabled` controls, explanatory text and no destination/click handler. `wordpress/theme/assets/store-buttons.css` supplies readable disabled styling and stacked mobile layout. Keep one shortcode instance on the homepage so its `get-app` anchor and accessible status ID remain unique.
