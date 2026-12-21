@@ -1,0 +1,61 @@
+{
+  "privacy": {
+    "title": "Website privacy policy",
+    "description": "How My Exit, Inc. handles website requests, planning choices and email inquiries in the United States, and how to contact us about privacy.",
+    "intro": "My Exit, Inc. operates the MyExit website for business owners in the United States. This policy covers our website, guides, planning checklist and emails you send us. The valuation app handles information separately.",
+    "sections": [
+      ["When you visit", "You can read our guides without providing your name, contact information or business records. We use Amazon Web Services (AWS) to deliver these pages. AWS processes technical details such as your IP address, the requested page, browser information and request time to deliver content, protect the service and diagnose errors."],
+      ["Planning choices and cookies", "Your planning selection changes the checklist in your browser. The website does not send your selection to a server or save it in browser storage. Reloading the page clears it. Opening a guide requests that page. We do not use advertising pixels, analytics scripts or tracking cookies on this website. Read our <a href=\"/cookies/\">cookie policy</a>."],
+      ["When you email us", "If you contact us, we receive your email address, the name shown by your email service, your message and any attachments. We use this information to understand and respond to your request. Our email provider processes the correspondence to deliver and store it. Please leave confidential business records, passwords and verification codes out of your message."],
+      ["Opening the valuation app", "“Start my valuation” opens the separate MyExit app. The website does not forward your planning selection or URL query parameters. The app collects the business answers and contact details you enter there. Review the app’s privacy information before sharing those details."],
+      ["Privacy questions and requests", "Email <a href=\"mailto:privacy@myexit.com\">privacy@myexit.com</a> to ask about information we hold, how long we keep it or how to request access, correction or deletion. Tell us whether your request relates to the website, an email or the app. We may need to verify your identity. The rights available to you can depend on where you live and which laws apply."]
+    ],
+    "note": "We will update the date on this page when we revise the policy."
+  },
+  "terms": {
+    "title": "Website terms of use",
+    "description": "Terms for using the MyExit website, educational guides and planning checklist from My Exit, Inc. in the United States.",
+    "intro": "My Exit, Inc. provides this website for business owners in the United States. These terms cover your use of our website, educational guides and planning checklist.",
+    "sections": [
+      ["Using our guides", "You may use the guides and checklists for your own business planning and share links with your advisors. Please respect the rights of the people who created this material. Do not present MyExit content as your own or imply that we endorse your business."],
+      ["Responsible use", "Use the website lawfully. Do not disrupt access for other visitors, try to access restricted areas without permission or use the website to impersonate someone else."],
+      ["Educational information", "Our guides can help you prepare questions for an advisor. They do not take your individual circumstances into account. Using them does not create a professional advisory relationship. Read the <a href=\"/disclaimer/\">valuation disclaimer</a> before relying on an estimate."],
+      ["Separate services", "The valuation link opens a separate application. Review its terms and privacy information before entering business or contact details. Our <a href=\"/privacy/\">website privacy policy</a> explains what happens when you browse this site or email us."],
+      ["Changes and questions", "We may update the website, its content and these terms. The date on this page identifies the latest revision. Send questions about these terms to <a href=\"mailto:contact@myexit.com\">contact@myexit.com</a>."]
+    ]
+  },
+  "cookies": {
+    "title": "Cookie policy",
+    "description": "How MyExit uses browser memory for its planning checklist, what happens when you open a link and which tracking technologies are absent.",
+    "intro": "This policy explains how the MyExit website from My Exit, Inc. uses cookies and browser storage. It covers our U.S. website and guides.",
+    "sections": [
+      ["Cookies and tracking", "Cookies are small pieces of data that a website can ask your browser to store. These pages do not set advertising or analytics cookies. We do not include third-party advertising pixels or analytics scripts."],
+      ["The planning checklist", "Your browser uses the goal you select to display planning prompts. The checklist keeps the choice in memory while the page is open. It does not write your choice to cookies, local storage or session storage. Reloading the page resets the checklist."],
+      ["Page requests", "Your browser may cache files such as logos and stylesheets. Our hosting provider processes technical information when you request a page or file. See our <a href=\"/privacy/\">website privacy policy</a> for details."],
+      ["Your choices", "You can manage cookies and cached files in your browser settings. The separate valuation app may use different technologies. Check its privacy information when you open it."],
+      ["Questions", "Email <a href=\"mailto:privacy@myexit.com\">privacy@myexit.com</a> with questions about cookies or browser storage."]
+    ]
+  },
+  "disclaimer": {
+    "title": "Valuation disclaimer",
+    "description": "Understand the limits of a preliminary business valuation range and when to seek a professional assessment.",
+    "intro": "My Exit, Inc. provides educational planning resources for U.S. business owners. A preliminary valuation range is a starting point for discussion. It cannot establish what a buyer will pay.",
+    "sections": [
+      ["What an estimate can tell you", "A preliminary estimate depends on the information supplied and the assumptions used. Missing or outdated figures can change the range. A buyer may weigh factors such as customer concentration, contracts, financing and the owner’s role differently."],
+      ["What an estimate cannot establish", "An estimate is not a formal appraisal, fairness opinion, offer to buy or sell, or guarantee of a transaction price. Illustrations in our guides do not represent an assessment of your business."],
+      ["Before making decisions", "The website provides general information. For advice on a sale, financing, taxes, legal obligations or other decisions affecting your business, consult a qualified professional familiar with your circumstances."],
+      ["Preparing for a conversation", "Read <a href=\"/guides/understanding-value/\">how to interpret a valuation range</a> or <a href=\"/guides/advisor-conversation/\">prepare for an advisor meeting</a>. For help using MyExit, email <a href=\"mailto:support@myexit.com\">support@myexit.com</a>."]
+    ]
+  },
+  "contact": {
+    "title": "Contact MyExit",
+    "description": "Contact My Exit, Inc. by email for general inquiries, website and app support, or privacy questions in the United States.",
+    "intro": "My Exit, Inc. serves business owners in the United States. Choose the address that best fits your question.",
+    "sections": [
+      ["General inquiries", "For questions about MyExit or our guides, email <a href=\"mailto:contact@myexit.com\">contact@myexit.com</a>."],
+      ["Website and app support", "Email <a href=\"mailto:support@myexit.com\">support@myexit.com</a>. Tell us which page or step you were on, what you expected and what happened instead."],
+      ["Privacy requests", "Email <a href=\"mailto:privacy@myexit.com\">privacy@myexit.com</a>. Our <a href=\"/privacy/\">website privacy policy</a> explains how we handle messages and requests."]
+    ],
+    "note": "Please keep passwords, verification codes, tax documents, financial statements and other confidential records out of email."
+  }
+}

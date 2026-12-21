@@ -57,13 +57,12 @@ def convert(node):
         return block('details',{},opening+''.join(c.html() if c.tag=='summary' else convert(c) for c in node.children)+'</details>')
     return block('html',{},node.html())
 
-pages=[('home','index.html'),('guides',None),('guides/understanding-value','guides/understanding-value/index.html'),('guides/planning-ahead','guides/planning-ahead/index.html'),('guides/advisor-conversation','guides/advisor-conversation/index.html'),('privacy','privacy/index.html')]
+pages=[('home','index.html'),('guides',None),('guides/understanding-value','guides/understanding-value/index.html'),('guides/planning-ahead','guides/planning-ahead/index.html'),('guides/advisor-conversation','guides/advisor-conversation/index.html')]
 output=[]
 for slug,source in pages:
     if not source:
         output.append(dict(path=slug,title='Guides',description='Explore MyExit guides to valuation and exit planning.',content=block('heading',{'level':1},'<h1 class="wp-block-heading">Explore the guides</h1>')+block('paragraph',{},'<p><a href="/guides/understanding-value/">Understanding value</a> · <a href="/guides/planning-ahead/">Planning ahead</a> · <a href="/guides/advisor-conversation/">Advisor conversations</a></p>')));continue
     text=(ROOT/'site'/source).read_text().replace('/assets/','/wp-content/themes/myexit/assets/').replace('starts<br>with a little clarity.','starts<br> with a little clarity.')
-    if slug=='privacy':text=text.replace('The preview is hosted through Sites with owner-only access.','This DEV preview is restricted to its owner. WordPress is the private authoring system; exported pages are served separately.')
     tree=Parser(text).root
     title=re.sub('<[^>]+>','',tree.find('title').html()).split(' — ')[0]
     description=next(n.attrs['content'] for n in tree.find('head').children if n.tag=='meta' and n.attrs.get('name')=='description')
@@ -78,6 +77,19 @@ for filename in ['visitor-journeys.json', 'launch-copy.json']:
             if page[field].count(change['before']) != 1:
                 raise ValueError(f"Review {filename} replacement for {page['path']} {field}")
             page[field]=page[field].replace(change['before'],change['after'])
+# Policy pages have their own editorial source independent of the old Sites preview.
+for slug, page in json.loads((seed/'policies.json').read_text()).items():
+    label = 'CONTACT' if slug == 'contact' else 'UPDATED DECEMBER 21, 2026'
+    parts = ['<a class="back-link" href="/">Back to MyExit</a>',
+             f'<p class="eyebrow">{label}</p>', f'<h1>{escape(page["title"])}</h1>',
+             f'<p class="article-intro">{escape(page["intro"])}</p>']
+    for heading, paragraph in page['sections']:
+        parts.extend([f'<h2>{escape(heading)}</h2>', f'<p>{paragraph}</p>'])
+    if page.get('note'):
+        parts.append(f'<p class="article-note">{escape(page["note"])}</p>')
+    parts.append('<a class="button" href="/guides/">Explore the guides</a>')
+    content = ''.join(convert(node) for node in Parser(''.join(parts)).root.children)
+    output.append(dict(path=slug, title=page['title'], description=page['description'], content=content))
 (seed/'content.json').write_text(json.dumps(output,ensure_ascii=False,indent=2)+'\n')
 assets=ROOT/'wordpress/theme/assets';assets.mkdir(parents=True,exist_ok=True)
 for path in (ROOT/'site/assets').iterdir():shutil.copy2(path,assets/path.name)
