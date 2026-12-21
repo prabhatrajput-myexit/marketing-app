@@ -2,9 +2,9 @@
 
 ## Current owner-only WordPress and DEV operations
 
-Read [the setup record](wordpress-setup-record.md) for verified status. CMS uses `https://cms.myexit.com`; DEV uses `https://dev.myexit.com`. The production domain is outside current operations.
+Read [the setup record](wordpress-setup-record.md) for verified status. CMS uses `https://cms.myexit.com` and DEV uses `https://dev.myexit.com`. See [production staging](#production-staging) for www.
 
-Use `/go/app` for application links in CMS content, never a hardcoded environment app hostname. The DEV route requires the owner review credential and redirects only to DEV valuation step 1. See [environment links and promotion](environments-and-promotion.md) for the URL contract, reserved export routes, router rollout and future approval/configuration requirements. Start my valuation is the primary action; the educational planner remains on the homepage journey cards.
+The current primary action opens the guides. The educational planner remains on the homepage. No valuation links should appear. The protected DEV route `/go/app` remains reserved for the fixed DEV destination. See the [environment contract](environments-and-promotion.md).
 
 ### U.S. website policy pages
 
@@ -16,7 +16,7 @@ For the December 21 policy migration, back up the existing privacy title, body a
 
 The website policy is a draft for private review. The [launch checklist](production-launch-checklist.md#decisions-the-owner-needs-to-make) identifies information needed before public use. The published WordPress pages and SEO fields remain editable. Keep the current page paths and the protected DEV route.
 
-For a fresh CMS, the seed generator applies `visitor-journeys.json` and then `launch-copy.json`. For an existing CMS already on the December 8 content, back up the six page bodies, titles, SEO descriptions and changed source files. Mount `scripts/update-launch-copy.php` read-only at `/opt/myexit/update-launch-copy.php` in the existing CLI service. Run `wp eval-file /opt/myexit/update-launch-copy.php` first. Review any mismatch with the editor before proceeding. Run with the additional argument `apply` only for the reviewed update. Repeat the dry run and check for zero pending pages before exporting. Do not rerun older migrations over the new wording.
+For a fresh CMS the generator applies the visitor journey, launch, policy and guides copy. For the earlier migration from December 8 content, back up all affected fields and source files before running `wp eval-file /opt/myexit/update-launch-copy.php`. Review the dry run before appending `apply`. Never rerun an older migration over current text.
 
 The migration preflights all six pages, checks for changes again per page and verifies saved values. A failure after writing starts can leave some pages updated. Pause publishing, inspect the saved pages, then recover only affected fields from backup if needed. WordPress revisions alone may omit SEO metadata. An export requires a separate action.
 
@@ -64,7 +64,16 @@ Post-activation smoke failure attempts to restore the previous function. This au
 
 Backups contain a transactional SQL dump, uploads, config, theme and MU-plugin plus private environment. They go to the restricted versioned S3 `backups/` prefix, with 30-day retention. SQL consistency does not guarantee a perfectly synchronized media upload during backup; quiesce editing for a full recovery checkpoint. Daily scheduling is not proof of recovery: record a real isolated restore and measured RPO/RTO before marking acceptance complete. Never use the normal application database as a restore target. Cross-account/offline backup copies and notification delivery are future work.
 
-The current artifact embeds noindex robots/meta. Future production work must design public indexing before the release is tested/approved; do not silently modify bytes during exact-release promotion. No production button, role, bucket or deployment workflow exists.
+## Production staging
+
+1. Check for later edits and back up WordPress content, SEO fields and source. For the reviewed December 21 policy baseline use `wp eval-file /opt/myexit/update-launch-copy.php guides-only` with the matching theme and seed files. Review the dry run before appending `apply`. Verify zero remaining changes. Never run an earlier copy migration over newer work.
+2. Export once through the hosted CLI with `myexit_start_export(true)`. The default dashboard export stays private. Review the complete public-guides release on restricted DEV and record its ID and manifest SHA-256. Any later DEV publication requires a new review.
+3. Use the marketing SSO profile. Run `python3 scripts/stage-production.py RELEASE_ID MANIFEST_SHA256` to check the account, deployed DEV status, live selection, archive, profile and files. Append `--stage` to conditionally write and read back private production objects, then the manifest. This operation cannot change routing.
+4. Keep state, plan files and variable files private. In `infra/prod`, check the issued certificate before planning with `attach_domains=true`. With the release unset the www host should return 503. Verify TLS using `curl --connect-to www.myexit.com:443:DISTRIBUTION_DOMAIN:443 https://www.myexit.com/` before public DNS. Use the distribution domain output. Never disable TLS verification.
+5. Bind the reviewed `approved_release` fields `id`, `manifest_sha256` and `config_sha256` to the [candidate](evidence.md#guides-and-production-staging). The configuration digest uses the rendered router with that ID, approved domains, disabled app mapping and hashes of site and certificate definitions. Record approver, time and revision separately. Pause publication, recheck the active DEV release and all staged bytes, then create and inspect a fresh plan. Apply only the reviewed plan after approval. Default inputs detach the hostname and close routing, so always preserve current settings on later plans.
+6. Use the same HTTPS override to verify content, disabled routes, 404, pinned assets, headers and SEO. Then follow the [GoDaddy steps](production-launch-checklist.md#dns-decision-before-cutover). Recheck the live names independently. For rollback restore the previous verified pair. For first-launch failure, clearing the release while retaining the hostname gives a closed 503 response. This still needs a rehearsal and a tested fallback.
+
+No automated production role, approval registry or promotion workflow exists.
 
 ## Original Sites design preview
 

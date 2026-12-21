@@ -6,7 +6,7 @@ December 8 visitor-journey follow-up: the owner authorized implementation with v
 
 December 21, 2026. [Content and website privacy review](evidence.md#wordpress-launch-copy-and-privacy-review) supersedes the earlier DEV release. The [branding rollout and verification](evidence.md#hosted-branding-rollout) records the official logo assets, earlier private DEV release, CMS status readback and remaining bootstrap work. The [production launch plan](production-launch-checklist.md) remains pending.
 
-December 21 follow-up. The [U.S. policies and contact release](evidence.md#us-policy-and-contact-pages) is the latest verified DEV release. Website policies remain drafts pending owner and legal review.
+December 21 follow-up. The [U.S. policies and contact release](evidence.md#us-policy-and-contact-pages) was followed by [guides and production staging](evidence.md#guides-and-production-staging). The latter is the active restricted DEV release. The owner authorized a guides-only launch on www with GoDaddy forwarding the apex. Public DNS and certificate validation remain pending. Policy review and mailbox delivery still need confirmation.
 
 ## Readiness
 

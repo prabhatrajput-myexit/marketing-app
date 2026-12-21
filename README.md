@@ -2,7 +2,7 @@
 
 A MyExit-themed marketing website in its own repository, with an owner-private design preview and a documented path to the requested AWS/WordPress platform.
 
-**Current scope:** WordPress + Simply Static Free → private S3 release queue → GitHub Actions/OIDC → owner-restricted DEV S3/CloudFront. The custom Gutenberg theme preserves the approved MyExit design. No paid plugin, analytics, contact capture or production deployment is enabled.
+WordPress and Simply Static publish to owner-restricted DEV through private S3 and GitHub Actions. The guides and policies are [staged for production](docs/evidence.md#guides-and-production-staging) with valuation links disabled. Public traffic remains parked. No paid plugin, analytics or contact capture is enabled.
 
 **DEV:** [dev.myexit.com](https://dev.myexit.com/) requires the owner's separate review credentials. **CMS:** [cms.myexit.com](https://cms.myexit.com/) has valid HTTPS and redirects to the identity sign-in page; the sole owner's Cognito/TOTP access is active and verified through a fresh browser sign-in. WordPress uses a separate owner login after that gateway.
 
@@ -24,14 +24,14 @@ Edit `site/` and reload the browser. `dist/` is generated and ignored by Git. Th
 
 | Domain | Purpose | Status |
 | --- | --- | --- |
-| `myexit.com` | Public production marketing | Not deployed by this project |
-| `www.myexit.com` | Redirect to production marketing | Not configured |
+| `myexit.com` | GoDaddy permanent forward to `https://www.myexit.com` | Pending successful www cutover |
+| `www.myexit.com` | Public production marketing | Private origin staged, certificate and activation pending |
 | `dev.myexit.com` | Restricted marketing verification | CloudFront/private S3 provisioned; owner gate |
 | `cms.myexit.com` | Private WordPress authoring | WordPress installed; DNS/HTTPS and sole-owner MFA gateway verified |
 | `app.dev.myexit.com` | Existing development application | Separate project, unchanged |
 | `app.myexit.com` | Production application | Separate project, unchanged |
 
-The owner confirmed this split on December 3, 2026. Marketing can use the DEV zone apex while the application uses its `app` record. No delegation replacement is required.
+On December 21, 2026 the owner selected www for the public website. GoDaddy stays authoritative. Existing email, application and delegated zones remain unchanged.
 
 ## WordPress development
 

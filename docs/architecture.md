@@ -1,6 +1,6 @@
 # Marketing architecture
 
-Updated December 8, 2026. The owner authorized the low-cost sole-owner CMS and DEV implementation. The [implementation record](wordpress-setup-record.md) distinguishes applied resources, tested behavior and open gates. Production portions below remain future design. [Environment URLs and promotion](environments-and-promotion.md) define portable content links, DEV-only `/go/app`, and future release/configuration approval.
+Updated December 21, 2026. The [implementation record](wordpress-setup-record.md) covers CMS and DEV. The owner subsequently authorized the guides and policies on www. The [environment contract](environments-and-promotion.md) and [staging evidence](evidence.md#guides-and-production-staging) distinguish provisioned hosting from public activation.
 
 ## Implemented CMS/DEV topology
 
@@ -8,7 +8,7 @@ One ARM `t4g.small` host runs WordPress 7.1.5, MariaDB 11.4, Simply Static Free 
 
 WordPress's Publish to DEV action starts the free local export. A terminal-success marker and unchanged content revision allow the root-owned worker to validate and upload a checksum manifest/archive to private S3. GitHub Actions polls the queue and uses a repository/environment-bound OIDC role to validate again, upload immutable release paths, activate CloudFront routing and smoke-test. A failed post-activation smoke check restores previous routing. Status returns through private S3 to the WordPress screen.
 
-The owner-only DEV gate uses a separate high-entropy Basic credential over HTTPS, with only its SHA-256 digest in the edge function. Anonymous requests, incorrect credentials, direct distribution hostnames and direct S3 requests are denied. DEV headers and exported robots metadata prohibit indexing. CloudFront is independent of CMS availability. Production, promotion/approval and named multi-reviewer SSO are not implemented.
+The DEV gate requires a separate owner credential over HTTPS. The edge function stores only its SHA-256 digest. Anonymous requests, incorrect credentials, direct distribution hostnames and direct S3 requests are denied. DEV sends noindex response headers for both export profiles. Private dashboard exports also block indexing in the files. Production has an isolated static origin and an inactive router. Automated approval and multi-reviewer sign-in remain open.
 
 GitHub's scheduled poll avoids a GitHub App credential/subscription for this first owner-only setup. Scheduling is best effort and can be delayed/dropped; public-repository schedules automatically disable after 60 days without activity. Manual workflow dispatch is the fallback. A reliable authenticated event trigger is future work before a production publishing commitment. [GitHub schedule behavior](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows)
 
@@ -48,11 +48,11 @@ The entire marketing workload belongs in the marketing account. Its IAM roles mu
 | --- | --- | --- |
 | cms.myexit.com | Marketing account CMS | Identity-aware proxy, MFA; WordPress binds to private/loopback interface; direct origin blocked; database loopback only |
 | dev.myexit.com | Marketing account DEV CloudFront/private S3 | Authenticated reviewers; noindex response header, no production analytics; zone-apex Alias in existing DEV zone |
-| myexit.com | Marketing account PROD CloudFront/private S3 | Public; approved release only; production metadata, analytics only after consent design |
-| www.myexit.com | Marketing redirect endpoint | HTTPS redirect to apex, preserving path/query; certificate covers both |
+| myexit.com | GoDaddy domain forwarding | Planned permanent redirect to https://www.myexit.com after www is healthy |
+| www.myexit.com | Marketing account production CloudFront and private S3 | Awaiting TLS validation, release activation and DNS |
 | app.dev.myexit.com; app.myexit.com | Existing application owners | No routing, secrets, deployment or API changes |
 
-Keep GoDaddy's existing email/MX/TXT and application records. For the production apex, verify GoDaddy's ALIAS/flattening support before selecting a record mechanism. A normal CNAME at the zone apex is not an assumed option. If unsupported, propose a separately approved authoritative-zone migration with an exact record copy and rollback; never change nameservers implicitly. The DEV apex can use a Route 53 Alias to a cross-account CloudFront distribution. DNS changes should be owner-executed or made by an exceptionally narrow DNS role; marketing runtime has no access to the application account.
+GoDaddy remains authoritative. Preserve email, verification, wildcard, application and delegation records. The owner adds validation CNAMEs first and switches only the website after HTTPS checks. Marketing runtime has no access to the application account.
 
 No separate staging environment is currently configured. DEV performs preview and release verification. CMS is shared authoring, independent of the static public website. Additional static environments require explicit destinations and authorization under the environment contract; no additional CMS is inherently required.
 
@@ -73,7 +73,7 @@ Use Gutenberg and an export-compatible theme with Simply Static Free. The approv
 - Maintain a release registry independent of WordPress. An approval references release ID, checksum, tested revision, reviewer and time. A newer DEV release invalidates outstanding approval; test status alone never grants approval. Immediately before activation, re-check release status under concurrency control.
 - Upload all files under a unique release prefix; validate before activation. Use versioned asset paths so in-flight documents continue to load their matching assets while a CloudFront activation propagates. Keep the old release throughout propagation. Do not upload into the live prefix incrementally.
 - Production promotion retrieves the tested artifact and verifies every checksum. No rebuild, new export or hidden content changes. Rollback activates a previously verified release/configuration pair and records reason/actor/result.
-- WordPress content uses portable navigation and absolute production canonical/sitemap/Open Graph metadata. The original Sites reference remains separate. DEV is protected and noindexed at the edge and in the current export. Future public indexing must be resolved before freezing a promotion-ready artifact (ADR-010). Routing and any runtime analytics/API configuration require a separately versioned reviewed digest for future promotion.
+- Navigation is portable. Public canonical, sitemap and Open Graph metadata use www. The explicit public-guides export prepares indexing before freezing. DEV remains protected at the edge. See ADR-012.
 - Future contact APIs require independent validation, quotas, bot protection, consent, retention, least privilege and restricted administration. No API is enabled now. CORS is never authentication; public JavaScript contains no secret keys.
 
 ## Inventory to provision after approval
@@ -87,7 +87,7 @@ Use Gutenberg and an export-compatible theme with Simply Static Free. The approv
 | Monitoring | Logs with retention, alarms, backup/export/deployment status, budget alerts |
 | Dynamic API | Optional; API Gateway/Lambda/DynamoDB/SES only after data-handling approval |
 
-This table describes the full future platform. The current implementation plan includes CMS and DEV only; do not provision the PROD/redirect module or grant a production deployment role in this phase.
+This table describes the full platform design. The production staging operation currently uses the marketing SSO profile. There is no production Actions role.
 
 Use independent marketing state keys and account-ID guards, separate modules and separate plans. Import/reuse existing bootstrap resources rather than recreating them. Reviewed CMS/DEV plans have been applied; see the implementation record for actual counts, resources and test results.
 
@@ -104,5 +104,6 @@ Use independent marketing state keys and account-ID guards, separate modules and
 
 - ADR-008 (December 7 implementation): sole owner, t4g.small/local MariaDB, Cognito TOTP CMS gate, separate owner DEV Basic credential, no ALB/NAT/RDS/paid plugin. Approximate low-traffic allowance $20–25/month; see costs. The user's request supplies authorization for this scoped implementation.
 - ADR-009 (December 7 implementation): private S3 queue + five-minute scheduled Actions poll replaces the proposed GitHub App dispatch for initial DEV. Record scheduler limitations and manual dispatch fallback; revisit reliable triggering before production.
-- ADR-010: CMS blocks public indexing at source as well as at DEV edge. The current frozen artifact therefore contains noindex metadata/robots. A future production artifact design must resolve indexing before exact-byte DEV-to-PROD promotion; do not silently rewrite approved bytes during promotion.
+- ADR-010 (historical default). Dashboard exports block indexing. See ADR-012 for the public release profile.
 - ADR-011 (December 8): Owner requested portable `/go/app` navigation for DEV only. Use a fixed authenticated CloudFront redirect, discard query parameters, exclude runtime routes from crawling, and keep environment origins out of content. Production/other-environment promotion remains future work with release plus configuration digest approval. Require a URL-impact check on every marketing task and maintain the reusable skill. See the environment contract and URL-01…04 evidence.
+- ADR-012 (December 21). The owner selected www as canonical and GoDaddy apex forwarding. Show guides and policies without valuation links. Prepare public metadata before freezing and stage the exact DEV artifact through a separate production configuration. No nameserver migration.
