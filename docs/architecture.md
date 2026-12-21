@@ -8,7 +8,7 @@ One ARM `t4g.small` host runs WordPress 7.1.5, MariaDB 11.4, Simply Static Free 
 
 WordPress's Publish to DEV action starts the free local export. A terminal-success marker and unchanged content revision allow the root-owned worker to validate and upload a checksum manifest/archive to private S3. GitHub Actions polls the queue and uses a repository/environment-bound OIDC role to validate again, upload immutable release paths, activate CloudFront routing and smoke-test. A failed post-activation smoke check restores previous routing. Status returns through private S3 to the WordPress screen.
 
-The DEV gate requires a separate owner credential over HTTPS. The edge function stores only its SHA-256 digest. Anonymous requests, incorrect credentials, direct distribution hostnames and direct S3 requests are denied. DEV sends noindex response headers for both export profiles. Private dashboard exports also block indexing in the files. Production has an isolated static origin and an inactive router. Automated approval and multi-reviewer sign-in remain open.
+The DEV gate requires a separate owner credential over HTTPS. The edge function stores only its SHA-256 digest. Anonymous requests, incorrect credentials, direct distribution hostnames and direct S3 requests are denied. DEV sends noindex response headers for both export profiles. Private dashboard exports also block indexing in the files. Production has an isolated static origin and an active guides-only router on www. See [pre-cutover verification](evidence.md#production-activation-before-dns-cutover). Automated approval and multi-reviewer sign-in remain open.
 
 GitHub's scheduled poll avoids a GitHub App credential/subscription for this first owner-only setup. Scheduling is best effort and can be delayed/dropped; public-repository schedules automatically disable after 60 days without activity. Manual workflow dispatch is the fallback. A reliable authenticated event trigger is future work before a production publishing commitment. [GitHub schedule behavior](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows)
 
@@ -49,7 +49,7 @@ The entire marketing workload belongs in the marketing account. Its IAM roles mu
 | cms.myexit.com | Marketing account CMS | Identity-aware proxy, MFA; WordPress binds to private/loopback interface; direct origin blocked; database loopback only |
 | dev.myexit.com | Marketing account DEV CloudFront/private S3 | Authenticated reviewers; noindex response header, no production analytics; zone-apex Alias in existing DEV zone |
 | myexit.com | GoDaddy domain forwarding | Planned permanent redirect to https://www.myexit.com after www is healthy |
-| www.myexit.com | Marketing account production CloudFront and private S3 | Awaiting TLS validation, release activation and DNS |
+| www.myexit.com | Marketing account production CloudFront and private S3 | Certificate and release active, pending public CNAME |
 | app.dev.myexit.com; app.myexit.com | Existing application owners | No routing, secrets, deployment or API changes |
 
 GoDaddy remains authoritative. Preserve email, verification, wildcard, application and delegation records. The owner adds validation CNAMEs first and switches only the website after HTTPS checks. Marketing runtime has no access to the application account.

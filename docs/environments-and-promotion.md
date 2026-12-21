@@ -10,7 +10,7 @@ Updated December 21, 2026. This contract supplements [architecture](architecture
 | --- | --- | --- | --- | --- |
 | CMS preview | `https://cms.myexit.com` | `https://dev.myexit.com/go/app` | Existing MFA/WordPress access, then DEV owner gate; noindex | DEV authoring helper |
 | DEV | `https://dev.myexit.com` | `https://app.dev.myexit.com/valuation/step/1` | Owner review credential; noindex | Fixed step-1 route; December 8 visitor-journey delivery evidence linked below |
-| PROD | `https://www.myexit.com` | Disabled, 404 on active guides release | Public after activation, ten indexable pages | Private S3 staged, CloudFront closed, certificate pending |
+| PROD | `https://www.myexit.com` | Disabled, 404 on active guides release | Ten indexable pages on CloudFront | [Active with verified TLS](evidence.md#production-activation-before-dns-cutover), public CNAME pending |
 | Apex | `https://myexit.com` | No app mapping | GoDaddy 301 to www without masking | Owner to configure after www passes HTTPS checks |
 | Another environment | Explicit owner-approved hostname required | Explicit verified application origin required | Define access and indexing first | Not configured; no inferred hostname or PROD fallback |
 
@@ -35,7 +35,7 @@ References: [CloudFront fixed redirect example](https://docs.aws.amazon.com/Amaz
 
 ## Promotion contract and implementation status
 
-1. **Define the destination.** Separate private production S3, CloudFront with signed origin access and a certificate request exist. The owner controls GoDaddy DNS. Production role and protected GitHub environment are future work.
+1. **Define the destination.** The private production bucket serves CloudFront through signed origin access. CloudFront has the issued certificate and www alias. The owner controls GoDaddy DNS. Production role and protected GitHub environment are future work.
 2. **Version the environment configuration.** Record environment ID, marketing origin, fixed `/go/app` target, router version/digest, access/indexing/header policies, optional public API/analytics settings, and a configuration digest. Secrets stay outside that public record. An unknown environment or missing mapping fails closed.
 3. **Prepare production-capable content before review.** The dashboard defaults to a private export. The explicit WordPress CLI call `myexit_start_export(true)` selects `public-guides`. Packaging checks the page list, disabled app links, www metadata and sitemap. It prepares the public robots file and ten indexable pages before freezing. The error file stays noindex. DEV authentication and noindex headers remain in force.
 4. **Freeze and test on DEV.** Export once, validate and store the manifest/archive under an immutable release ID. Bind evidence to its SHA-256 digest and the tested configuration. Test content, links, accessibility, export failures and environment-specific routing. Later CMS edits cannot change these frozen files.

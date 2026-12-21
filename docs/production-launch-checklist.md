@@ -2,13 +2,13 @@
 
 ## Launch decision for myexit.com · December 21, 2026
 
-**Public traffic is still parked.** The owner authorized the guides and website policies with valuation links disabled. The [staged candidate](evidence.md#guides-and-production-staging) uses **Explore the guides**, www metadata and disabled store controls. GoDaddy stays authoritative. The next owner action is to add only the two AWS certificate validation CNAMEs.
+**Production is active on CloudFront. Public cutover is pending.** The owner authorized the guides and website policies with valuation links disabled. The [staged candidate](evidence.md#guides-and-production-staging) uses **Explore the guides**, www metadata and disabled store controls. GoDaddy stays authoritative. The [pre-cutover checks](evidence.md#production-activation-before-dns-cutover) passed. Add the www CNAME, then verify public delivery before enabling apex forwarding.
 
 ### Sequence for this release
 
-1. Validate the certificate using the [DNS steps](#dns-decision-before-cutover). Verify the issued certificate and attach www with no release selected.
-2. Complete the applicable reviews below and record approval for the staged release and configuration. Confirm mailbox monitoring and website policies. No new analytics or forms have been added.
-3. Follow the [staging and activation runbook](operations.md#production-staging), verify the site over HTTPS before traffic changes, then switch www and enable apex forwarding in that order.
+1. Completed certificate validation and verified HTTPS on www with the router closed.
+2. The owner authorized continuation with the staged release. Confirm mailbox monitoring and website policies. No new analytics or forms have been added.
+3. The [staging and activation runbook](operations.md#production-staging) was used for the production release. Follow the [DNS steps](#dns-decision-before-cutover) for www, then apex forwarding.
 4. Check public TLS, redirects, pages, disabled valuation routes, indexing, restricted environments, mail DNS and monitoring after the switch.
 
 L02, L03, app-specific dependencies and valuation QA are deferred until a separate valuation launch. For this release L07 requires no valuation links and HTTP 404 on production app routes. The remaining checklist includes longer-term platform controls. Open items still need evidence.
@@ -47,7 +47,7 @@ The first public release should make **Start my valuation** the primary action a
 | Visitor journeys | Implemented and browser-tested on restricted DEV. Store controls are native disabled buttons with no URL or handler. [Delivery evidence](visitor-journeys-delivery.md). |
 | DEV publication | The [guides release](evidence.md#guides-and-production-staging) is deployed on restricted DEV. |
 | CMS access and editing | Owner MFA gateway is verified. Full normal WordPress dashboard editing and Publish to DEV exercise remains open. [Setup record](wordpress-setup-record.md). |
-| Production marketing | Hosting provisioned and files verified privately. DNS validation, activation, approval registry and automated promotion remain open. |
+| Production marketing | Hosting active and verified before traffic changes. Public DNS cutover, approval registry and automated promotion remain open. |
 | Production valuation | Destination and full hosted funnel remain unverified. Application migration records report unresolved OTP/provider acceptance and QA/production readiness. Application owner must supply current evidence; a working DEV first screen does not close this dependency. |
 | Recovery | A SQL-only recovery check passed previously. Full CMS restoration, production rollback and measured recovery objectives remain open. [Operations](operations.md). |
 | Search indexing | Public-guides export prepared before freeze. Verify www response headers at activation. DEV remains gated with noindex. |
