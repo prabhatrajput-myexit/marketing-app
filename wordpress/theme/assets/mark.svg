@@ -1,1 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="11" fill="#2563eb"/><path d="M10 28V16h6v12zm9 0V10h6v18zm9 0V20h4v8z" fill="#fff"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60">
+  <title>MyExit</title>
+  <rect width="60" height="60" rx="11" fill="#fff"/>
+  <g transform="translate(-113.0165 82.5196) scale(1 -1)">
+    <path fill="#0181FA" d="M117.4402 27.2149H128.7360L162.1131 65.2462L165.9257 62.1884L168.5928 77.8243L152.8234 73.5792L155.8939 70.4398L118.6835 28.6126Z"/>
+    <path fill="#0B1C34" d="M154.3731 27.2149L143.6295 41.4184L138.4271 35.4909L144.3461 27.2149ZM136.2300 51.0820L131.4298 57.6927L121.5159 57.6927L130.9306 45.1250Z"/>
+  </g>
+</svg>

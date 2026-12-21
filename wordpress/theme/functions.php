@@ -52,7 +52,12 @@ add_filter('document_title_parts', function ($parts) {
 });
 remove_action('wp_head', 'rel_canonical');
 add_action('wp_head', function () {
-    echo '<link rel="icon" type="image/svg+xml" href="' . esc_url(get_template_directory_uri() . '/assets/mark.svg') . '">';
+    $assets = get_template_directory_uri() . '/assets/';
+    foreach ([16, 32, 192, 512] as $size) {
+        printf('<link rel="icon" type="image/png" sizes="%1$dx%1$d" href="%2$s">', $size, esc_url($assets . "icon-$size.png"));
+    }
+    echo '<link rel="apple-touch-icon" sizes="180x180" href="' . esc_url($assets . 'apple-touch-icon.png') . '">';
+    echo '<link rel="icon" type="image/svg+xml" sizes="any" href="' . esc_url($assets . 'mark.svg') . '">';
     if (is_404()) {
         echo '<meta name="description" content="Page not found. Return to MyExit to explore the business planning guides.">';
         return;

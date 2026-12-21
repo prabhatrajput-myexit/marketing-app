@@ -1,5 +1,11 @@
 # Preview verification evidence
 
+## Favicon preview
+
+December 21, 2026. URL impact covers the WordPress icon links and exported theme assets only. The local candidate extracts the navy X and blue arrow from the supplied RGB wordmark. The white background keeps the navy visible on dark browser tabs. No header, footer, app routing, indexing or DNS changes.
+
+Local Simply Static release `20261221234908-99bace90f3a59e14` passed validation and verified unpack with 25 files. Chrome decoded all six versioned icons on all eleven exported HTML files, including the error document. The assets matched the theme files byte for byte. WordPress PHP lint, npm checks and build, 32 Python tests and ten router tests passed. Tab and home screen mockups are illustrative. No native device verification or hosted publication at preview time.
+
 ## Apex forwarding
 
 December 21, 2026, 23:25 UTC. URL impact covers the owner’s GoDaddy permanent homepage redirect to `https://www.myexit.com`. The release and CloudFront configuration are unchanged.
