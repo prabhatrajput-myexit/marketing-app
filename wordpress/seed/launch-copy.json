@@ -1,0 +1,289 @@
+{
+  "home": [
+    {
+      "field": "description",
+      "before": "Understand your business, explore its potential value, and plan your next chapter with MyExit. A thoughtful starting point for business owners.",
+      "after": "Explore what your business could be worth, how to interpret a preliminary valuation and what to ask an advisor before planning an exit."
+    },
+    {
+      "field": "content",
+      "before": "Your hard work.<br>Your business.<br><em>Your next chapter.</em>",
+      "after": "What could your<br>business be<br><em>worth?</em>"
+    },
+    {
+      "field": "content",
+      "before": "You’ve put years into building something meaningful. Take a moment to understand its potential—and what you want to do next.",
+      "after": "Explore a preliminary valuation range for your business. Use it to plan ahead, whether you’re thinking of selling soon or years from now."
+    },
+    {
+      "field": "content",
+      "before": "No sign-in needed to start. No pressure to sell.",
+      "after": "Start in the MyExit app. No commitment to sell."
+    },
+    {
+      "field": "content",
+      "before": "You built the business.<br>Now, build your<br> <em>perspective.</em>",
+      "after": "Start with a question<br> <em>that matters to you.</em>"
+    },
+    {
+      "field": "content",
+      "before": "Selling might be years away. It might not be on your mind at all. Understanding your business is still a good place to start.",
+      "after": "Would you like to step back from daily operations, pass the business to family or explore a sale?"
+    },
+    {
+      "field": "content",
+      "before": "MyExit brings your business story and a preliminary valuation into focus, so your next conversation can start from a more informed place.",
+      "after": "Each path raises different questions. A preliminary valuation gives you a range to discuss with an advisor alongside your timeline, your role and the people who depend on the business."
+    },
+    {
+      "field": "content",
+      "before": "From “what if”<br>to <em>“what’s next.”</em>",
+      "after": "How the valuation<br> <em>works</em>"
+    },
+    {
+      "field": "content",
+      "before": "You don’t need to have all the answers.<br>Start with the business you know best.",
+      "after": "Have your recent revenue and profit figures handy."
+    },
+    {
+      "field": "content",
+      "before": "Tell your business story",
+      "after": "Describe your business"
+    },
+    {
+      "field": "content",
+      "before": "A few focused questions help put your business, its financial picture, and your goals into context.",
+      "after": "Open the MyExit app and answer questions about your industry, business history and finances."
+    },
+    {
+      "field": "content",
+      "before": "A STARTING POINT, NOT A FINAL PRICE",
+      "after": "ILLUSTRATIVE RANGE"
+    },
+    {
+      "field": "content",
+      "before": "See the bigger picture",
+      "after": "Review the range"
+    },
+    {
+      "field": "content",
+      "before": "A preliminary estimate offers a starting point for understanding potential value. It isn’t a formal appraisal.",
+      "after": "The estimate depends on your answers. Check the figures you used and note any assumptions you want to discuss."
+    },
+    {
+      "field": "content",
+      "before": "Keep exploring, prepare questions, or get ready for an advisor conversation. Your goals set the direction.",
+      "after": "Choose one question to take to an advisor. You might ask how a change in your day-to-day role could affect a sale."
+    },
+    {
+      "field": "content",
+      "before": "Just a starting point that feels right for you.",
+      "after": "Choose the statement that fits you today for a short planning checklist."
+    },
+    {
+      "field": "content",
+      "before": "Room to <em>think ahead.</em>",
+      "after": "Guides for <em>business owners</em>"
+    },
+    {
+      "field": "content",
+      "before": "A few useful starting points",
+      "after": "Choose a guide to get started"
+    },
+    {
+      "field": "content",
+      "before": "No. MyExit is a starting point for exploring your business and your options. You can be curious, planning years ahead, or considering a transition.",
+      "after": "No. You can use the guides and planning checklists to explore your options at any stage. Starting a valuation doesn’t commit you to a sale."
+    },
+    {
+      "field": "content",
+      "before": "Start with a general understanding of your industry, business history, revenue, profitability, and personal goals. Keep financial records ready for a future professional discussion; this preview does not collect them.",
+      "after": "Gather your recent revenue and profit figures, the periods they cover and a brief history of the business. You can read the guides without entering any figures."
+    },
+    {
+      "field": "content",
+      "before": "Can I try a valuation here?",
+      "after": "What happens when I start a valuation?"
+    },
+    {
+      "field": "content",
+      "before": "You can start the valuation in the MyExit application without signing in. The questionnaire asks about your business; phone and email verification are required before viewing an estimate. This DEV preview is still being tested.",
+      "after": "“Start my valuation” opens the MyExit app. The questionnaire asks about your business. Expect to verify your phone number and email address before viewing an estimate."
+    },
+    {
+      "field": "content",
+      "before": "Does this preview collect my business information?",
+      "after": "Are my planning choices saved?"
+    },
+    {
+      "field": "content",
+      "before": "The planning prompts stay in this browser session. This marketing preview has no lead forms, advertising trackers, or analytics scripts. The separate valuation application collects the answers and contact details you enter. Hosting and access services may process technical request data.",
+      "after": "The checklist uses your selection in this browser tab and resets when you reload. The valuation app separately collects the information you enter there. Read our <a href=\"/privacy/\">website privacy policy</a> for details."
+    },
+    {
+      "field": "content",
+      "before": "Give your next chapter<br><em>a little more clarity.</em>",
+      "after": "Ready to explore<br><em>your business value?</em>"
+    }
+  ],
+  "guides": [
+    {
+      "field": "description",
+      "before": "Explore MyExit guides to valuation and exit planning.",
+      "after": "Choose a guide to understanding a preliminary business valuation, planning an exit or preparing for a conversation with an advisor."
+    },
+    {
+      "field": "content",
+      "before": "<p><a href=\"/guides/understanding-value/\">Understanding value</a> · <a href=\"/guides/planning-ahead/\">Planning ahead</a> · <a href=\"/guides/advisor-conversation/\">Advisor conversations</a></p>",
+      "after": "<p>Choose the question closest to what you’re working through.</p>\n<!-- /wp:paragraph -->\n<!-- wp:paragraph -->\n<p><a href=\"/guides/understanding-value/\">How should I read a valuation range?</a></p>\n<!-- /wp:paragraph -->\n<!-- wp:paragraph -->\n<p><a href=\"/guides/planning-ahead/\">What should I consider before choosing an exit date?</a></p>\n<!-- /wp:paragraph -->\n<!-- wp:paragraph -->\n<p><a href=\"/guides/advisor-conversation/\">What should I ask an advisor?</a></p>"
+    }
+  ],
+  "guides/understanding-value": [
+    {
+      "field": "description",
+      "before": "A number can open a conversation. Understanding what sits behind it makes that conversation more useful.",
+      "after": "Learn how to interpret a preliminary valuation range, check the inputs behind it and prepare questions for a qualified advisor."
+    },
+    {
+      "field": "title",
+      "before": "A valuation is a starting point.",
+      "after": "How to read a preliminary business valuation"
+    },
+    {
+      "field": "content",
+      "before": "General educational information, not financial, tax, or legal advice. This is a private DEV preview. You can start the separate MyExit valuation using the Start my valuation link. Phone and email verification are required later in the application.",
+      "after": "This guide is for general education. For financial, tax or legal advice about your circumstances, consult a qualified professional."
+    }
+  ],
+  "guides/planning-ahead": [
+    {
+      "field": "description",
+      "before": "Before you choose a timeline, give yourself space to think about what you want life after a transition to look like.",
+      "after": "Think through the role you want after a transition, who else may be affected and which records to gather before setting an exit date."
+    },
+    {
+      "field": "title",
+      "before": "Define your next chapter.",
+      "after": "Planning for life after your business"
+    },
+    {
+      "field": "content",
+      "before": "General educational information, not financial, tax, or legal advice. This is a private DEV preview. You can start the separate MyExit valuation using the Start my valuation link. Phone and email verification are required later in the application.",
+      "after": "This guide is for general education. For financial, tax or legal advice about your circumstances, consult a qualified professional."
+    },
+    {
+      "field": "content",
+      "before": "These are reflection prompts, not a decision to sell.",
+      "after": "Use your list to decide which responsibilities you would like to keep or hand over."
+    },
+    {
+      "field": "content",
+      "before": "Keep private financial records in a secure location rather than sharing them through a marketing website.",
+      "after": "Keep financial records in a secure location and agree on a secure way to share them with your advisor."
+    }
+  ],
+  "guides/advisor-conversation": [
+    {
+      "field": "description",
+      "before": "A clear introduction and a short list of questions can help you get more from an exploratory advisor conversation.",
+      "after": "Prepare a short introduction and questions about fees, confidentiality and valuation methods before meeting a business advisor."
+    },
+    {
+      "field": "title",
+      "before": "Make the first conversation count.",
+      "after": "Preparing for your first advisor meeting"
+    },
+    {
+      "field": "content",
+      "before": "General educational information, not financial, tax, or legal advice. This is a private DEV preview. You can start the separate MyExit valuation using the Start my valuation link. Phone and email verification are required later in the application.",
+      "after": "This guide is for general education. For financial, tax or legal advice about your circumstances, consult a qualified professional."
+    },
+    {
+      "field": "content",
+      "before": "Bring your questions rather than relying on a single headline figure.",
+      "after": "Ask which assumptions would make the biggest difference to the range."
+    }
+  ],
+  "privacy": [
+    {
+      "field": "title",
+      "before": "About this private preview.",
+      "after": "Website privacy policy"
+    },
+    {
+      "field": "description",
+      "before": "This notice describes this design preview only. A production privacy notice will be reviewed before public launch.",
+      "after": "Learn how MyExit handles website requests and planning choices, and what changes when you open the separate valuation app."
+    },
+    {
+      "field": "content",
+      "before": "<a class=\"back-link\" href=\"/#resources\">Back to MyExit</a>",
+      "after": "<a class=\"back-link\" href=\"/\">Back to MyExit</a>"
+    },
+    {
+      "field": "content",
+      "before": "PREVIEW PRIVACY",
+      "after": "PRIVACY · UPDATED DECEMBER 21, 2026"
+    },
+    {
+      "field": "content",
+      "before": "About this private preview.",
+      "after": "Website privacy policy"
+    },
+    {
+      "field": "content",
+      "before": "This notice describes the marketing DEV preview only. The separate valuation application collects the answers and contact details you enter. A production privacy notice will be reviewed before public launch.",
+      "after": "This policy covers the MyExit website, its guides and the planning checklist. The MyExit valuation app handles business and contact information separately."
+    },
+    {
+      "field": "content",
+      "before": "What the website collects.",
+      "after": "Reading the website"
+    },
+    {
+      "field": "content",
+      "before": "This website has no lead forms, analytics scripts, advertising pixels, or account registration. The planning guide does not send your selections to a server or save them in browser storage. Selections reset when you reload the page.",
+      "after": "You can read these pages without entering your name, contact details or financial records. The website has no sign-up or inquiry forms. It does not use advertising pixels, analytics scripts or tracking cookies."
+    },
+    {
+      "field": "content",
+      "before": "Access and hosting.",
+      "after": "How we deliver these pages"
+    },
+    {
+      "field": "content",
+      "before": "This DEV preview is restricted to its owner. WordPress is the private authoring system; exported pages are served separately. Hosting and identity services may process technical request information and authentication data according to their own terms and privacy notices.",
+      "after": "We use Amazon Web Services (AWS) to deliver the website. When you request a page or image, AWS processes technical details such as your IP address, the requested address, the time of the request and browser information. These details help deliver the page, protect the service and diagnose errors."
+    },
+    {
+      "field": "content",
+      "before": "Your business information.",
+      "after": "Using the planning checklist"
+    },
+    {
+      "field": "content",
+      "before": "Please do not submit personal, financial, or business records to this preview. The website does not calculate a valuation, schedule an advisor meeting, or submit an inquiry.",
+      "after": "When you choose a planning goal, your browser displays a checklist. The website does not send that selection to a server or save it in browser storage. Reloading the page clears the selection. Opening a guide makes a new page request."
+    },
+    {
+      "field": "content",
+      "before": "Before public launch.",
+      "after": "Opening the valuation app"
+    },
+    {
+      "field": "content",
+      "before": "Start my valuation opens the separate DEV application. Marketing access credentials are not transferred. The mobile store buttons are disabled and do not open a store or send a request. Any future contact form, analytics, consent controls, or data retention changes must be reviewed before they are enabled.",
+      "after": "“Start my valuation” takes you to the MyExit app. The website does not pass along your checklist choice or query parameters. The app collects the business answers and contact details you enter there. Review the app’s privacy information before sharing those details."
+    },
+    {
+      "field": "content",
+      "before": "No consent banner is needed for optional tracking in this preview because optional tracking is not enabled. Reassess this before production.",
+      "after": "We will update this page if our website practices change. The date above shows when we last revised it."
+    },
+    {
+      "field": "content",
+      "before": "<a class=\"button\" href=\"/#your-next-step\">Find your starting point</a>",
+      "after": "<a class=\"button\" href=\"/guides/\">Explore the guides</a>"
+    }
+  ]
+}

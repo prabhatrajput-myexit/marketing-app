@@ -1,7 +1,7 @@
 /*
 Theme Name: MyExit
 Description: Editable MyExit marketing pages, designed for Simply Static export.
-Version: 0.2.0
+Version: 0.2.1
 Requires at least: 7.1
 Requires PHP: 8.3
 Text Domain: myexit
@@ -39,3 +39,16 @@ nav > .button:hover { color: white; }
 @media (max-width: 389px) {
     .hero-copy h1 { font-size: clamp(2.25rem, 11.5vw, 2.9rem); }
 }
+
+.article-main p a, .faq-list p a, .footer-bottom a {
+    color: var(--blue-dark);
+    text-decoration: underline;
+    text-underline-offset: .18em;
+}
+.footer-bottom a { display: inline-flex; align-items: center; min-height: 44px; }
+.footer-bottom { align-items: baseline; }
+@media (max-width: 600px) {
+    .article-main h1 { font-size: clamp(2.15rem, 9vw, 2.8rem); }
+}
+/* Keep guide and policy subheadings smaller than the page title on phones. */
+.article-main h2 { font-size: 1.45rem; line-height: 1.3; }

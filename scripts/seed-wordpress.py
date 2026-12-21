@@ -70,12 +70,14 @@ for slug,source in pages:
     output.append(dict(path=slug,title=title,description=description,content=''.join(convert(c) for c in tree.find('main').children)))
 seed=ROOT/'wordpress/seed';seed.mkdir(parents=True,exist_ok=True)
 # Apply the same reviewed text changes used for existing CMS pages. Never reseed a live DB.
-patches=json.loads((seed/'visitor-journeys.json').read_text())
-for page in output:
-    for change in patches.get(page['path'],[]):
-        if page['content'].count(change['before']) != 1:
-            raise ValueError('Review the visitor-journey seed replacement for '+page['path'])
-        page['content']=page['content'].replace(change['before'],change['after'])
+for filename in ['visitor-journeys.json', 'launch-copy.json']:
+    patches=json.loads((seed/filename).read_text())
+    for page in output:
+        for change in patches.get(page['path'],[]):
+            field=change.get('field','content')
+            if page[field].count(change['before']) != 1:
+                raise ValueError(f"Review {filename} replacement for {page['path']} {field}")
+            page[field]=page[field].replace(change['before'],change['after'])
 (seed/'content.json').write_text(json.dumps(output,ensure_ascii=False,indent=2)+'\n')
 assets=ROOT/'wordpress/theme/assets';assets.mkdir(parents=True,exist_ok=True)
 for path in (ROOT/'site/assets').iterdir():shutil.copy2(path,assets/path.name)
