@@ -2,7 +2,7 @@
 
 ## Launch decision for myexit.com · December 21, 2026
 
-**Production is active on CloudFront. Public cutover is pending.** The owner authorized the guides and website policies with valuation links disabled. The [staged candidate](evidence.md#guides-and-production-staging) uses **Explore the guides**, www metadata and disabled store controls. GoDaddy stays authoritative. The [pre-cutover checks](evidence.md#production-activation-before-dns-cutover) passed. Add the www CNAME, then verify public delivery before enabling apex forwarding.
+**The public www site is live. Apex forwarding is pending.** The owner authorized the guides and website policies with valuation links disabled. The [staged candidate](evidence.md#guides-and-production-staging) uses **Explore the guides**, www metadata and disabled store controls. GoDaddy stays authoritative. [Public delivery checks](evidence.md#public-www-verification) passed following the www CNAME change. Verify apex forwarding separately.
 
 ### Sequence for this release
 
@@ -47,7 +47,7 @@ The first public release should make **Start my valuation** the primary action a
 | Visitor journeys | Implemented and browser-tested on restricted DEV. Store controls are native disabled buttons with no URL or handler. [Delivery evidence](visitor-journeys-delivery.md). |
 | DEV publication | The [guides release](evidence.md#guides-and-production-staging) is deployed on restricted DEV. |
 | CMS access and editing | Owner MFA gateway is verified. Full normal WordPress dashboard editing and Publish to DEV exercise remains open. [Setup record](wordpress-setup-record.md). |
-| Production marketing | Hosting active and verified before traffic changes. Public DNS cutover, approval registry and automated promotion remain open. |
+| Production marketing | Public www verified. Apex forwarding, approval registry and automated promotion remain open. |
 | Production valuation | Destination and full hosted funnel remain unverified. Application migration records report unresolved OTP/provider acceptance and QA/production readiness. Application owner must supply current evidence; a working DEV first screen does not close this dependency. |
 | Recovery | A SQL-only recovery check passed previously. Full CMS restoration, production rollback and measured recovery objectives remain open. [Operations](operations.md). |
 | Search indexing | Public-guides export prepared before freeze. Verify www response headers at activation. DEV remains gated with noindex. |

@@ -2,7 +2,7 @@
 
 A MyExit-themed marketing website in its own repository, with an owner-private design preview and a documented path to the requested AWS/WordPress platform.
 
-WordPress and Simply Static publish to owner-restricted DEV through private S3 and GitHub Actions. The guides and policies are [active on production CloudFront](docs/evidence.md#production-activation-before-dns-cutover) with valuation links disabled. The public www CNAME and apex forwarding are pending. No paid plugin, analytics or contact capture is enabled.
+WordPress and Simply Static publish to owner-restricted DEV through private S3 and GitHub Actions. The guides and policies are [active on production CloudFront](docs/evidence.md#production-activation-before-dns-cutover) with valuation links disabled. [www.myexit.com](https://www.myexit.com/) now serves the public site. Apex forwarding remains pending. No paid plugin, analytics or contact capture is enabled.
 
 **DEV:** [dev.myexit.com](https://dev.myexit.com/) requires the owner's separate review credentials. **CMS:** [cms.myexit.com](https://cms.myexit.com/) has valid HTTPS and redirects to the identity sign-in page; the sole owner's Cognito/TOTP access is active and verified through a fresh browser sign-in. WordPress uses a separate owner login after that gateway.
 
@@ -25,7 +25,7 @@ Edit `site/` and reload the browser. `dist/` is generated and ignored by Git. Th
 | Domain | Purpose | Status |
 | --- | --- | --- |
 | `myexit.com` | GoDaddy permanent forward to `https://www.myexit.com` | Pending successful www cutover |
-| `www.myexit.com` | Public production marketing | HTTPS and release verified before DNS cutover |
+| `www.myexit.com` | Public production marketing | Live, public DNS and HTTPS verified |
 | `dev.myexit.com` | Restricted marketing verification | CloudFront/private S3 provisioned; owner gate |
 | `cms.myexit.com` | Private WordPress authoring | WordPress installed; DNS/HTTPS and sole-owner MFA gateway verified |
 | `app.dev.myexit.com` | Existing development application | Separate project, unchanged |

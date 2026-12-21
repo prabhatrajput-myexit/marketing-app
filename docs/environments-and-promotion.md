@@ -10,8 +10,8 @@ Updated December 21, 2026. This contract supplements [architecture](architecture
 | --- | --- | --- | --- | --- |
 | CMS preview | `https://cms.myexit.com` | `https://dev.myexit.com/go/app` | Existing MFA/WordPress access, then DEV owner gate; noindex | DEV authoring helper |
 | DEV | `https://dev.myexit.com` | `https://app.dev.myexit.com/valuation/step/1` | Owner review credential; noindex | Fixed step-1 route; December 8 visitor-journey delivery evidence linked below |
-| PROD | `https://www.myexit.com` | Disabled, 404 on active guides release | Ten indexable pages on CloudFront | [Active with verified TLS](evidence.md#production-activation-before-dns-cutover), public CNAME pending |
-| Apex | `https://myexit.com` | No app mapping | GoDaddy 301 to www without masking | Owner to configure after www passes HTTPS checks |
+| PROD | `https://www.myexit.com` | Disabled, 404 on active guides release | Ten indexable pages on CloudFront | [Live, DNS and HTTPS verified](evidence.md#public-www-verification) |
+| Apex | `https://myexit.com` | No app mapping | GoDaddy 301 to www without masking | Forwarding pending after successful www checks |
 | Another environment | Explicit owner-approved hostname required | Explicit verified application origin required | Define access and indexing first | Not configured; no inferred hostname or PROD fallback |
 
 The application handles its own authentication. Marketing credentials/cookies are not transferred. Existing application deployments, DNS and data are outside this repository's authority.

@@ -1,5 +1,13 @@
 # Preview verification evidence
 
+## Public www verification
+
+December 21, 2026, 23:21 UTC. URL impact covers the owner’s public www CNAME and verification of production delivery. No change to the [activated release or configuration](#production-activation-before-dns-cutover), CMS, DEV, app, mail or nameservers.
+
+- Both GoDaddy authoritative servers, Google and Cloudflare resolvers returned the intended www CNAME. All 25 pre-existing DNS values still matched the private snapshot. A local resolver continued to serve the previous parking page during propagation.
+- Using public Google DNS over HTTPS without an address override, all 20 HTTPS objects matched their frozen SHA-256 values. The homepage returned 200 and the disabled valuation route returned 404. Chrome without a host override negotiated TLS 1.3 and passed the page, navigation, layout and policy checks again.
+- The apex still returned HTTP 200 on HTTP and HTTPS at this check. Domain forwarding remains a separate owner action. Recheck the root, a nested URL and other DNS records after forwarding.
+
 ## Production activation before DNS cutover
 
 December 21, 2026. URL impact covers production HTTPS, www routing and delivery of the frozen pages, assets and search metadata. The owner requested continuation of the single staged guides and policies deployment after adding the validation records. This instruction applies to the [staged pair](#guides-and-production-staging) only. The operator recorded this scope at 23:16 UTC. Source `8eb13c0` and staging tooling `81482b5`. GoDaddy traffic changes remain with the owner.
