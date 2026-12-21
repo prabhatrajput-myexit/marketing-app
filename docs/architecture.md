@@ -48,7 +48,7 @@ The entire marketing workload belongs in the marketing account. Its IAM roles mu
 | --- | --- | --- |
 | cms.myexit.com | Marketing account CMS | Identity-aware proxy, MFA; WordPress binds to private/loopback interface; direct origin blocked; database loopback only |
 | dev.myexit.com | Marketing account DEV CloudFront/private S3 | Authenticated reviewers; noindex response header, no production analytics; zone-apex Alias in existing DEV zone |
-| myexit.com | GoDaddy domain forwarding | Planned permanent redirect to https://www.myexit.com after www is healthy |
+| myexit.com | GoDaddy domain forwarding | Homepage 301 to https://www.myexit.com with nested paths unserved in initial checks |
 | www.myexit.com | Marketing account production CloudFront and private S3 | Public DNS, HTTPS and release verified |
 | app.dev.myexit.com; app.myexit.com | Existing application owners | No routing, secrets, deployment or API changes |
 

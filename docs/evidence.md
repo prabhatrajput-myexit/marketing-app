@@ -1,5 +1,13 @@
 # Preview verification evidence
 
+## Apex forwarding
+
+December 21, 2026, 23:25 UTC. URL impact covers the owner’s GoDaddy permanent homepage redirect to `https://www.myexit.com`. The release and CloudFront configuration are unchanged.
+
+- Both authoritative nameservers and two public resolvers returned the new apex records. Only the apex A set changed among the original exported record sets. No mailbox delivery test was performed.
+- Both new addresses returned 301 on the homepage and reached the correct HTTPS site. Intermittent responses still used the previous HTTP destination. With the new address Chrome reached www over HTTPS and opened Guides. A cached connection still led to the parked lander. Full propagation remains unverified.
+- The new forwarding service dropped the test query on the homepage. Nested guide and privacy paths returned 404 at the apex while the corresponding www pages returned 200. Keep www for published page links. Recheck after propagation.
+
 ## Public www verification
 
 December 21, 2026, 23:21 UTC. URL impact covers the owner’s public www CNAME and verification of production delivery. No change to the [activated release or configuration](#production-activation-before-dns-cutover), CMS, DEV, app, mail or nameservers.
